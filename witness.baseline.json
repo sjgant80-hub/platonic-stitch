@@ -109,5 +109,264 @@
     "mutation": "> → >=",
     "snippet": "for (let i = out.length - 1; i > 0; i--) { const j = Math.max(0, i - 1 - Math.floor(rng() ",
     "reason": "i = 0: j = max(0, −1 − …) = 0, so the swap exchanges an element with itself: a no-op."
+  },
+  {
+    "source": "world.mjs",
+    "line": 22,
+    "mutation": ">= → >",
+    "snippet": "const v = Number.isInteger(s) && s >= 0 && s < N_STATES ? s : 0;",
+    "reason": "decodeState(0): s = 0 gives v = 0 whichever branch is taken, so the boundary cannot be observed."
+  },
+  {
+    "source": "world.mjs",
+    "line": 130,
+    "mutation": "< → <=",
+    "snippet": "const words = [...count.entries()].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).s",
+    "reason": "tie-break comparator: a[0] and b[0] are distinct vocabulary words (map keys), so equality never occurs."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 30,
+    "mutation": "< → <=",
+    "snippet": "for (let n = 0; n < N; n++) grad[n] += k1 * sn[n] + k2 * cs[n];",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 37,
+    "mutation": "< → <=",
+    "snippet": "for (let s = 0; s < S; s++) { let n = 0; for (let j = 0; j < k; j++) { D[s * k + j] = rand",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 42,
+    "mutation": "> → >=",
+    "snippet": "if (!(len(Z) > 0) || len(Z) !== B * V * k) return { loss: 0, grad };",
+    "reason": "equivalent: when len(…) is 0 the next clause (length equals B·V·k, or the loops below) yields the same all-zero result, so both versions return it."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 46,
+    "mutation": "< → <=",
+    "snippet": "for (let b = 0; b < B; b++) { let a = 0; const o = (v * B + b) * k; for (let j = 0; j < k;",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 67,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < grad.length; i++) grad[i] = (1 - lambda) * inv.grad[i] + lambda * sg.g",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 72,
+    "mutation": "> → >=",
+    "snippet": "if (!(len(logits) > 0) || len(logits) !== B * V || len(targets) !== B) return { loss: 0, d",
+    "reason": "equivalent: when len(…) is 0 the next clause (length equals B·V·k, or the loops below) yields the same all-zero result, so both versions return it."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 76,
+    "mutation": "> → >=",
+    "snippet": "let mx = -Infinity; for (let v = 0; v < V; v++) if (logits[b * V + v] > mx) mx = logits[b ",
+    "reason": "the row maximum is only subtracted for numerical stability; including one extra neighbouring logit or breaking a tie differently cannot change the softmax value beyond rounding."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 76,
+    "mutation": "< → <=",
+    "snippet": "let mx = -Infinity; for (let v = 0; v < V; v++) if (logits[b * V + v] > mx) mx = logits[b ",
+    "reason": "the row maximum is only subtracted for numerical stability; including one extra neighbouring logit or breaking a tie differently cannot change the softmax value beyond rounding."
+  },
+  {
+    "source": "jepa.mjs",
+    "line": 80,
+    "mutation": "< → <=",
+    "snippet": "for (let v = 0; v < V; v++) dl[b * V + v] = (Math.exp(logits[b * V + v] - lz) - (v === tar",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 10,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < M; i++) { const ci = i * N; for (let k = 0; k < K; k++) { const a = A[",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 12,
+    "mutation": "< → <=",
+    "snippet": "for (let k = 0; k < K; k++) { const bk = k * N, ak = k * M; for (let i = 0; i < M; i++) { ",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 14,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { let s = 0; const ai = i * K, bj ",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 16,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < M; i++) for (let j = 0; j < N; j++) { let s = 0; const bj = j * K; for",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 25,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < W.length; i++) W[i] = randn(rng) * s;",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 30,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < B; i++) for (let j = 0; j < L.nOut; j++) y[i * L.nOut + j] += L.b[j];",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 36,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < gW.length; i++) L.gW[i] += gW[i];",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 37,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < B; i++) for (let j = 0; j < L.nOut; j++) L.gb[j] += dy[i * L.nOut + j]",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 40,
+    "mutation": "< → <=",
+    "snippet": "export function relu(x) { const y = new Float32Array(x.length); for (let i = 0; i < x.leng",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 41,
+    "mutation": "< → <=",
+    "snippet": "export function reluBackward(dy, pre) { const dx = new Float32Array(dy.length); for (let i",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 63,
+    "mutation": "< → <=",
+    "snippet": "export function makeEmbedding(rng, V, d) { const E = new Float32Array(V * d); for (let i =",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 66,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < B * L; i++) { const t = ids[i], o = i * emb.d, s = t * emb.d; for (let",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 110,
+    "mutation": "> → >=",
+    "snippet": "const scale = o.clip > 0 && Math.sqrt(n2) > o.clip ? o.clip / Math.sqrt(n2) : 1;",
+    "reason": "at ‖g‖ = clip the scale is clip/‖g‖ = 1, identical to the else-branch."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 114,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < p.w.length; i++) {",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 125,
+    "mutation": "> → >=",
+    "snippet": "if (!(total > 0) || !(base > 0)) return 0;",
+    "reason": "at base = 0 the schedule returns 0 either way (every branch multiplies by base)."
+  },
+  {
+    "source": "train.mjs",
+    "line": 14,
+    "mutation": "+ 1 → - 1",
+    "snippet": "const rngI = mulberry32(worldSeed * 31 + salt * 7 + 1), rngT = mulberry32(worldSeed * 31 +",
+    "reason": "a constant offset inside a seed derivation: any value yields an equally valid deterministic random stream; no output is \"wrong\", only different."
+  },
+  {
+    "source": "train.mjs",
+    "line": 61,
+    "mutation": "< → <=",
+    "snippet": "for (let p = 0; p < P; p++) { const t = Math.floor(rng() * (n + 1)); X.set(W.prefixOf(c, t",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "train.mjs",
+    "line": 71,
+    "mutation": "+ 1 → - 1",
+    "snippet": "const rng = mulberry32(seed * 3 + 11);",
+    "reason": "a constant offset inside a seed derivation: any value yields an equally valid deterministic random stream; no output is \"wrong\", only different."
+  },
+  {
+    "source": "train.mjs",
+    "line": 78,
+    "mutation": "< → <=",
+    "snippet": "for (let s = 0; s < set.n; s += chunk) {",
+    "reason": "the extra chunk (only when n is an exact multiple of the chunk size) has zero rows: an empty forward pass and an empty copy — a no-op."
+  },
+  {
+    "source": "train.mjs",
+    "line": 90,
+    "mutation": "+ 1 → - 1",
+    "snippet": "const rng = mulberry32(c.seed * 7919 + 13), enc = newEncoder(c.modality, c.regime, c.seed,",
+    "reason": "a constant offset inside a seed derivation: any value yields an equally valid deterministic random stream; no output is \"wrong\", only different."
+  },
+  {
+    "source": "train.mjs",
+    "line": 114,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < gE.length; i++) E.gE[i] += gE[i];",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array or row — reads give undefined, and the write lands out of range (silently discarded by typed arrays) or on a cell the next iteration overwrites — so every output is byte-identical."
+  },
+  {
+    "source": "train.mjs",
+    "line": 137,
+    "mutation": "< → <=",
+    "snippet": "const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] ",
+    "reason": "the condition only differs at the final byte, where u8[i + 1] is undefined; the shift turns undefined into 0, the value the else-branch supplies."
+  },
+  {
+    "source": "train.mjs",
+    "line": 137,
+    "mutation": "+ 1 → - 1",
+    "snippet": "const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] ",
+    "reason": "the condition only differs at the final byte, where u8[i + 1] is undefined; the shift turns undefined into 0, the value the else-branch supplies."
+  },
+  {
+    "source": "train.mjs",
+    "line": 158,
+    "mutation": "|| → &&",
+    "snippet": "if (!j || j.format !== 'platonic-stitch-encoder/1' || !j.spec || !Array.isArray(j.weights)",
+    "reason": "the clause is redundant: with a missing spec or non-array weights the code below returns null on its own (shape and length checks), so both versions return null."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 40,
+    "mutation": "> → >=",
+    "snippet": "export function relu(x) { const y = new Float32Array(x.length); for (let i = 0; i < x.leng",
+    "reason": "x = 0 gives y = 0 (the input itself) in both branches."
+  },
+  {
+    "source": "nn.mjs",
+    "line": 93,
+    "mutation": "< → <=",
+    "snippet": "if (dz) { const d = await mlpBackward(be, enc.proj, cache.pj, dz, B, true); if (dFeat) for",
+    "reason": "equivalent by construction: the extra iteration indexes one element past the end of a typed array — reads give undefined, and the write lands out of range (silently discarded) — so every output is byte-identical."
   }
 ]

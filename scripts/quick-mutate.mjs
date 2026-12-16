@@ -1,7 +1,7 @@
 // quick-mutate.mjs — a fast, parallel, NON-AUTHORITATIVE version of the witness gate, for iterating on tests. It runs the
 // same single-point mutants (witness's own `mutants()`) but each in its own throw-away copy of src+test, several at once,
 // so it never touches the real source and can't race with anything. The authoritative gate is scripts/gate.mjs.
-// usage: node scripts/quick-mutate.mjs src/kernel.mjs test/kernel.test.mjs [conc=6]
+// usage: node scripts/quick-mutate.mjs src/kernel.mjs test/kernel.test.mjs[,test/other.test.mjs] [conc=6]
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -27,7 +27,7 @@ async function worker(id) {
     const m = ms[next++];
     fs.writeFileSync(path.join(dir, SRC), m.source);
     const code = await new Promise((res) => {
-      const p = spawn(process.execPath, ['--test', TEST], { cwd: dir, stdio: 'ignore' });
+      const p = spawn(process.execPath, ['--test', ...TEST.split(',')], { cwd: dir, stdio: 'ignore' });
       const t = setTimeout(() => p.kill('SIGKILL'), 30000);
       p.on('exit', (c) => { clearTimeout(t); res(c); });
     });

@@ -308,6 +308,7 @@ function renderD1() {
   $('#d1Msg').textContent = !has ? 'No anchors yet: the two encoders’ spaces are not lined up, so retrieval is near chance. Add pairs.' :
     (n < S.model.k ? `With ${n} anchors and k = ${S.model.k}, the rotation covers the ${S.model.rank} directions the anchors reveal; more anchors fill in the rest.` : `${n} anchors ≥ k = ${S.model.k}: the rotation is fully determined (rank ${S.model.rank}).`);
   renderTraceLive(); renderPlay();
+  if (typeof renderOwnBridgeScore === 'function') renderOwnBridgeScore();   // defined in own.js (same module scope)
 }
 function setAnchors(n) { S.nPool = Math.max(0, Math.min(N_POOL, n)); refit(); renderD1(); }
 $('#btn1').addEventListener('click', () => setAnchors(S.nPool + 1));

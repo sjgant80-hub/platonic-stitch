@@ -1,0 +1,17 @@
+{
+ "sealedAt": "2026-12-16T23:21:39.358Z",
+ "note": "Design, kernels and claims fixed before the sealed run was scored.",
+ "sha256": {
+  "src/kernel.mjs": "6efe352716e1e150d3f25d16f3beb3f6e5f482f941e49290a3a47adea76d2775",
+  "src/world.mjs": "a4fd30e193eda43de750d6d807293a42faf0d119d2b21994d84b01383a4dfc0b",
+  "src/nn.mjs": "516e22320f169f29313b38c9083a0fa25e1cd333813cb3ae4b7892eeb1ecd018",
+  "src/jepa.mjs": "fa352e10b9abe902651933e690cbc83d5f87ba504abbd94dc2de78eacbcf5905",
+  "src/align.mjs": "a66271ebacf67ef211a090741648fc8e8857a46f6febd7148d5c6f2e6be4f764",
+  "src/analysis.mjs": "198c8eaa55c22a95bbb50394a2c6cc519957368fafcdb9910d0ab20eb3525433",
+  "src/train.mjs": "b9381bbb40c141e17e3dc57d2376a9d15e853e169310298851fc492a63db6d96",
+  "data/sealed-config.json": "69d2ee9e3c379cb78f92998c2915b7d720119b40b2e3d713d5886a0da5947e33",
+  "CLAIMS.md": "76ff7afd982ddac38cfb05084edac451e18390876f2d5d512b43b85bb944f216",
+  "scripts/sealed-run.mjs": "4dd17982157f33d1ff6b76cd3c174203566a067604e519faff72c1d50b2b73ca",
+  "scripts/sealed-score.mjs": "8ebda99623caa51f6dda6d136350eccef2f73314e13a94454b433bc6b5203990"
+ }
+}

@@ -1,0 +1,73 @@
+{
+  "design": "round 2 — JEPAs trained from scratch on a procedural world; image and text encoders trained separately; good views vs bad views vs next-token",
+  "worldSeed": 7771217,
+  "modelSeeds": [
+    101,
+    102,
+    103
+  ],
+  "steps": 3000,
+  "batch": 128,
+  "lr": 0.005,
+  "lambda": 0.02,
+  "slices": 64,
+  "k": 32,
+  "evalAt": [
+    0,
+    12,
+    24,
+    47,
+    94,
+    188,
+    375,
+    750,
+    1500,
+    3000
+  ],
+  "knn": 10,
+  "kPrimary": 8,
+  "kReport": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "pairCounts": [
+    2,
+    4,
+    8,
+    16,
+    32,
+    64,
+    150,
+    300
+  ],
+  "runs": [
+    [
+      "image",
+      "good"
+    ],
+    [
+      "image",
+      "bad"
+    ],
+    [
+      "text",
+      "good"
+    ],
+    [
+      "text",
+      "bad"
+    ],
+    [
+      "text",
+      "prefix"
+    ],
+    [
+      "text",
+      "nt"
+    ]
+  ],
+  "nVal": 300,
+  "nTest": 300
+}
