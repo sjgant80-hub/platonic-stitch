@@ -269,9 +269,10 @@ body{overflow-wrap:break-word}
 #hashBox div,#ledger div{overflow-wrap:anywhere;word-break:break-all}
 #hashBox,#ledger{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(2,7,12,.5)}
 .win.flat .wn{color:var(--soft)}
-@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.hero h1{max-width:13ch}.split2{grid-template-columns:1fr}}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero h1{max-width:13ch}.split2{grid-template-columns:1fr}}
 @media(max-width:560px){body{font-size:15.5px}.big{font-size:1.6rem}.hero .wrap{padding-block:26px 56px}.eyebrow{letter-spacing:.16em}button{padding:11px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.stat.long .n{--fit:10.2cqi}
 </style>
 </head>
 <body>
@@ -317,7 +318,7 @@ body{overflow-wrap:break-word}
     <p class="kline reveal">The reference run · fresh scenes held out</p>
     <h2 class="claim reveal">One rotation took retrieval <b>from 5% to 80%.</b></h2>
     <div class="stats" id="receipts"><div class="stat"><div class="n"><span class="was">5.0%</span><span class="arrow">→</span><span class="now">80.0%</span></div><div class="lab"><b>Top-1 retrieval</b> before and after one rotation, 72 anchor pairs, 40 held-out scenes</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/reference-run.json" rel="noopener">out/reference-run.json</a></div>
-<div class="stat"><div class="n"><span class="now">80.0%</span> <span class="was">vs 52.5%</span></div><div class="lab"><b>Good views vs prefix→continuation</b> as anchors, at 72 pairs</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/reference-run.json" rel="noopener">out/reference-run.json</a></div>
+<div class="stat long"><div class="n"><span class="now">80.0%</span> <span class="was">vs 52.5%</span></div><div class="lab"><b>Good views vs prefix→continuation</b> as anchors, at 72 pairs</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/reference-run.json" rel="noopener">out/reference-run.json</a></div>
 <div class="stat"><div class="n"><span class="now">2.5%</span></div><div class="lab"><b>Shuffled pairings</b> stay at chance: the control that shows the rotation is real</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/reference-run.json" rel="noopener">out/reference-run.json</a></div>
 <div class="stat"><div class="n"><span class="now">90.0%</span></div><div class="lab"><b>The ceiling</b>: one encoder matching its own two views</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/reference-run.json" rel="noopener">out/reference-run.json</a></div>
 <div class="stat"><div class="n"><span class="now">160/176</span></div><div class="lab"><b>Planted bugs caught</b> in the kernel and cost organ; 0 survived, 16 reviewed as equivalent</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/gate.json" rel="noopener">out/gate.json</a></div>

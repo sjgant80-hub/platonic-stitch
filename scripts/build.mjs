@@ -19,7 +19,7 @@ export async function build() {
   const gate = JSON.parse(R('out/gate.json')), ref = JSON.parse(R('out/reference-run.json'));
   const pc = (x) => (100 * x).toFixed(1) + '%', G = ref.fullGood, last = (k) => ref.curve[k].find((p) => p.n === ref.nPool);
   const SRC = 'https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/', FC = 'https://sjgant80-hub.github.io/femto-cube/';
-  const stat = (n, lab, href, text) => `<div class="stat"><div class="n">${n}</div><div class="lab">${lab}</div><a class="src" href="${href}" rel="noopener">${text}</a></div>`;
+  const stat = (n, lab, href, text) => `<div class="stat${n.replace(/<[^>]+>/g, '').length > 10 ? ' long' : ''}"><div class="n">${n}</div><div class="lab">${lab}</div><a class="src" href="${href}" rel="noopener">${text}</a></div>`;
   const receipts = [
     stat(`<span class="was">${pc(G.before.top1)}</span><span class="arrow">→</span><span class="now">${pc(G.after.top1)}</span>`, `<b>Top-1 retrieval</b> before and after one rotation, ${ref.nPool} anchor pairs, ${ref.nTest} held-out scenes`, SRC + 'reference-run.json', 'out/reference-run.json'),
     stat(`<span class="now">${pc(last('good').top1)}</span> <span class="was">vs ${pc(last('split').top1)}</span>`, `<b>Good views vs prefix→continuation</b> as anchors, at ${ref.nPool} pairs`, SRC + 'reference-run.json', 'out/reference-run.json'),
