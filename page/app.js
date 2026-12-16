@@ -1,6 +1,6 @@
 // platonic-stitch — page script. All the math lives in the gated kernel (src/kernel.mjs, src/brochure.mjs), which this
 // page executes from the exact embedded bytes (see #kernel-src). This file only does DOM, model loading and wiring.
-const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const TF_URL = window.STITCH_TF_URL || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';   // override for air-gapped mirrors
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -87,7 +87,12 @@ for (const m of MODELS) for (const sel of [selA, selB]) sel.append(el('option', 
 selA.value = SCENES_DOC.defaultA; selB.value = SCENES_DOC.defaultB;
 const specOf = (id) => MODELS.find((m) => m.id === id);
 function infoText(spec) { return `${spec.dim}-dimensional · weights ≈ ${spec.sizeMB.q8} MB (WASM/q8) or ${spec.sizeMB.fp32} MB (WebGPU/fp32), downloaded once and cached.`; }
-function refreshInfo() { $('#infoA').textContent = infoText(specOf(selA.value)); $('#infoB').textContent = infoText(specOf(selB.value)); }
+function refreshInfo() {
+  const A = specOf(selA.value), Bm = specOf(selB.value);
+  $('#infoA').textContent = infoText(A); $('#infoB').textContent = infoText(Bm);
+  const same = A.id === Bm.id, tot = (k) => (same ? A.sizeMB[k] : A.sizeMB[k] + Bm.sizeMB[k]);
+  $('#dlEst').textContent = `This pair downloads about ${tot('fp32').toFixed(0)} MB on WebGPU (fp32) or ${tot('q8').toFixed(0)} MB on the CPU/WASM path (q8) the first time, plus the runtime files; after that it is cached.` + (same ? ' (Same encoder on both sides: loaded twice, downloaded once.)' : '');
+}
 selA.addEventListener('change', refreshInfo); selB.addEventListener('change', refreshInfo); refreshInfo();
 $('#chanceTxt').textContent = pct(1 / NT);
 
@@ -102,6 +107,7 @@ async function getTF() {
   if (S.tf) return S.tf;
   S.tf = await import(TF_URL);
   S.tf.env.allowLocalModels = false;
+  if (window.STITCH_MODEL_HOST) S.tf.env.remoteHost = window.STITCH_MODEL_HOST;   // air-gapped mirror of the Hub files
   return S.tf;
 }
 function makeBar(label) {
@@ -529,7 +535,7 @@ function renderTraceRef() {
   row('Shuffled-pairs control', `top-1 ${f(R.shuffledControl.top1)} (chance ${f(1 / R.nTest)})`);
   row('Encoder A on its own two views', `top-1 ${f(R.withinModelCeiling.top1)}`);
   for (const m of Object.keys(R.curve)) row(`Curve: ${m}`, R.curve[m].map((p) => `${p.n}: ${(100 * p.top1).toFixed(0)}%`).join(' · '));
-  box.replaceChildren(el('div', { class: 'tablewrap' }, t), el('p', { class: 'mut', text: 'A recorded run in Node on the builder\'s machine (CPU, fp32) with this page\'s kernel and scenes — to show what a run looks like before you do yours. Your browser\'s numbers will differ slightly (different precision/device) and are the ones that count.' }));
+  box.replaceChildren(el('div', { class: 'tablewrap' }, t), el('p', { class: 'mut', text: 'A recorded run in Node on the builder\'s machine (CPU, fp32) with this page\'s kernel and scenes — to show what a run looks like before you do yours. Your browser\'s numbers can differ noticeably (the CPU/WASM path runs 8-bit quantised weights, WebGPU runs full precision; on one check the same pair scored 80.0% on WebGPU and 72.5% on WASM with all 72 anchors) and are the ones that count.' }));
 }
 function receipt() {
   const an = S.ready ? currentAnchors() : { A: [] };

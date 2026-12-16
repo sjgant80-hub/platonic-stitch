@@ -113,7 +113,7 @@ body{overflow-wrap:break-word}
   <div class="brand">AI Native Solutions · platonic-stitch</div>
   <h1>Two AI models, trained separately, joined by one rotation. Test it in your own browser.</h1>
   <p class="lede">Take two small AI text models built by different teams. Show them a handful of examples of the <em>same thing described twice</em>. This page learns <strong>one rotation</strong> that carries the second model's way of seeing into the first model's — with <strong>no retraining and no data leaving this tab</strong> — then lets you search one model's index using the other model's understanding of your own words.</p>
-  <p class="mut">It is a hands-on test of the central claim of <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em> by <strong>Randall Balestriero and Yann LeCun</strong> (<a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv 2610.39302</a>, submitted 29 Oct 2026). Every number you see below is either <strong>from your own run, in this tab</strong>, or <strong>cited to the paper</strong> and labelled so.</p>
+  <p class="mut">It is a hands-on test of the central claim of <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em> by <strong>Randall Balestriero and Yann LeCun</strong> (<a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv 2610.39302</a>, submitted 29 Oct 2026). Every number you see below is either <strong>from your own run, in this tab</strong>, or <strong>cited to the paper</strong> and labelled so. New to the terms? There is a <a href="#glossary">plain-English glossary</a> just before the lab.</p>
   <nav class="toc" aria-label="Sections">
     <a href="#split">What runs vs what's cited</a><a href="#start">Start here</a><a href="#lab">Live lab</a><a href="#how">How it works</a><a href="#paper">The paper</a><a href="#negative">Our honest negative</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#brochure">Brochure</a><a href="#cost">Cost calculator</a><a href="#walk">Buyer walkthrough</a><a href="#trust">Gate &amp; receipt</a>
   </nav>
@@ -130,7 +130,7 @@ body{overflow-wrap:break-word}
         <li><strong>Rotation-stitch.</strong> Two separately-trained text encoders are downloaded into this tab. From a few anchor pairs, one orthogonal rotation (Procrustes) is learned. You see retrieval work <em>through</em> the rotation, with an alignment score <strong>before vs after</strong>.</li>
         <li><strong>Good views vs bad views, at toy scale.</strong> Anchors made of two genuine descriptions of a scene vs anchors made of a prefix and its continuation (and a corrupted-copy control). The curve is drawn live as you add pairs.</li>
       </ol>
-      <p class="mut">Scale: 112 hand-written scenes, 72 for anchors and 40 held out; small off-the-shelf encoders; seconds on your device.</p>
+      <p class="mut"><strong>"Toy scale" means:</strong> 112 short hand-written scenes (72 for anchors, 40 held out) and small off-the-shelf encoders, a few seconds of compute on your device — against the paper's range of 145,000 captions up to the texts of 940 million web images.</p>
     </div>
     <div class="paper">
       <span class="tagline">WHAT THE PAPER REPORTS AT RESEARCH SCALE</span>
@@ -150,7 +150,7 @@ body{overflow-wrap:break-word}
 <section id="start" aria-labelledby="h-start">
   <h2 id="h-start">Start here (about two minutes)</h2>
   <ol class="steps">
-    <li><strong>Pick two different encoders</strong> in the lab below (the defaults are fine) and press <strong>Load both encoders</strong>. They download once (tens of MB each, sizes shown) and are cached, so the page works offline afterwards. You'll see a progress bar per file and which device runs them (WebGPU graphics chip, or WASM on the CPU).</li>
+    <li><strong>Pick two different encoders</strong> in the lab below (the defaults are fine) and press <strong>Load both encoders</strong>. They download once (the lab shows the size for your pair before you press the button) and are cached, so the page works offline afterwards. You'll see a progress bar per file and which device runs them (WebGPU graphics chip, or WASM on the CPU).</li>
     <li><strong>Wait for "Ready".</strong> The page embeds all 112 scenes with both encoders in your tab. Nothing is sent anywhere.</li>
     <li><strong>Demo 1 — look at "Before".</strong> With zero anchors the two spaces don't line up (retrieval is at chance). Press <strong>Add 8 pairs</strong> a few times, or <strong>Learn from 24 pairs</strong>, and watch <strong>After</strong> climb. The "pairings shuffled" control stays at chance — proof the rotation is real, not an artifact.</li>
     <li><strong>Try your own words.</strong> Type any sentence (or pick a held-out example). Encoder B reads it, the rotation carries it into encoder A's space, and you see the nearest items in A's index — plus what happens <em>without</em> the rotation. Add your own two-line anchor pair, or your own lines to the index.</li>
@@ -158,6 +158,22 @@ body{overflow-wrap:break-word}
     <li><strong>Copy your run receipt</strong> (bottom of the lab) to share exactly what your device measured.</li>
   </ol>
 </section>
+
+<details id="glossary" style="margin-top:14px"><summary>Words used on this page, in plain English</summary>
+  <dl>
+    <dt>Encoder</dt><dd>A small AI model that turns a sentence into a list of numbers (a "vector") so that similar sentences get similar numbers.</dd>
+    <dt>Rotation</dt><dd>Turning the whole set of vectors around without stretching anything. If two encoders are one rotation apart, one turn lines them up.</dd>
+    <dt>Anchor pair</dt><dd>Two different descriptions of the same thing. The rotation is learned from these.</dd>
+    <dt>Procrustes</dt><dd>The classic maths for "find the rotation that best lines up two sets of points".</dd>
+    <dt>PCA / k axes</dt><dd>Keeping only each space's k strongest directions so the two spaces can be compared and the rotation is well-defined.</dd>
+    <dt>Held-out</dt><dd>Test scenes the rotation never saw. Scores on them are honest; scores on the anchors would not be.</dd>
+    <dt>Top-1 retrieval</dt><dd>For a description in encoder B, is the nearest item in encoder A's index the right one? Chance is 1 in 40.</dd>
+    <dt>MRR</dt><dd>Mean reciprocal rank: 1 if always first, ½ if usually second, and so on.</dd>
+    <dt>CKA</dt><dd>A 0–1 score of how similar two spaces' overall shapes are, which does not change if you rotate one of them.</dd>
+    <dt>Good / bad views</dt><dd>Good views are two genuine observations of one thing (two captions of one scene). Bad views are parts of one document (a sentence start and its continuation) or two distortions of one observation.</dd>
+    <dt>JEPA</dt><dd>Joint-Embedding Predictive Architecture: a way of training a model by predicting one view's representation from another's. The paper's theorem is about these.</dd>
+  </dl>
+</details>
 
 <section id="lab" aria-labelledby="h-lab">
   <h2 id="h-lab">The live lab <span class="tagline">YOUR RUN</span></h2>
@@ -173,6 +189,7 @@ body{overflow-wrap:break-word}
       <label for="selDev" class="mut" style="margin:0;font-weight:500">Device: </label><select id="selDev" style="width:auto;display:inline-block"><option value="auto">auto (WebGPU if present, else WASM)</option><option value="wasm">force WASM (CPU)</option></select>
       <span id="devBadge" class="badge" role="status">device not chosen yet</span>
     </div>
+    <div id="dlEst" class="mut" aria-live="polite"></div>
     <div id="devMsg" class="status" role="status" aria-live="polite"></div>
     <div id="loadBars" class="grid g2"></div>
     <div id="embedWrap" hidden><div class="status" id="embedMsg" role="status" aria-live="polite"></div><progress id="embedProg" max="1" value="0" aria-label="Embedding progress"></progress></div>
@@ -183,6 +200,7 @@ body{overflow-wrap:break-word}
   <div id="labBody" hidden>
     <div class="card" id="demo1" aria-labelledby="h-d1">
       <h3 id="h-d1">2 · Demo 1 — learn ONE rotation from a few anchor pairs</h3>
+      <p class="mut">The 112 scenes are hand-written by the builder, two descriptions each in different words — a toy stand-in for "two genuine observations", not independent human annotators (see the limits in "The paper" section).</p>
       <p>Each <em>anchor pair</em> is two different descriptions of one scene: description 1 goes through encoder A, description 2 through encoder B. The rotation is fitted on the anchors only; the score is measured on <strong>40 held-out scenes</strong> it has never seen. Metric: for each held-out scene, is its B-vector (after the map) nearest to <em>its own</em> A-vector among all 40? Chance is <span id="chanceTxt">2.5%</span>.</p>
       <div class="grid g2">
         <div>
@@ -219,7 +237,7 @@ body{overflow-wrap:break-word}
             </tbody></table></div>
           <h4>Controls (so you can tell this is real)</h4>
           <div class="tablewrap"><table aria-label="Control scores"><tbody>
-            <tr><th scope="row">Same anchors, <strong>pairings shuffled</strong> — top-1 (should be ≈ chance)</th><td class="num" id="cShuf">–</td></tr>
+            <tr><th scope="row">Same anchors, <strong>pairings shuffled</strong> — top-1 (should stay near chance; with only 40 test scenes a few points above chance is noise)</th><td class="num" id="cShuf">–</td></tr>
             <tr><th scope="row">Encoder A matching its <em>own</em> two views — top-1 (ceiling for this metric)</th><td class="num" id="cCeil">–</td></tr>
             <tr><th scope="row">Rotation-free similarity of the two spaces (linear CKA, 0–1)</th><td class="num" id="cCka">–</td></tr>
             <tr><th scope="row">Rank of the learned rotation · orthogonality error ‖(QᵀQ)² − QᵀQ‖ (0 = exactly orthogonal on its span)</th><td class="num" id="cRank">–</td></tr>
@@ -254,7 +272,7 @@ body{overflow-wrap:break-word}
 
     <div class="card" id="demo2" aria-labelledby="h-d2">
       <h3 id="h-d2">4 · Demo 2 — good views vs bad views (toy scale)</h3>
-      <div class="notice"><strong>What this is:</strong> a toy analogue, at the scale of a browser tab, of the <em>direction</em> of the paper's Figure 1 — "good views make alignment more sample-efficient than next-token-style bad views". <strong>What it is not:</strong> the paper's 42× result. In the paper the view type shapes how the encoders are <em>trained</em>; here the encoders are fixed and the view type only shapes the <em>anchor pairs</em> the rotation is learned from. Different mechanism, same question: <em>which pairs teach the rotation fastest?</em></div>
+      <div class="notice"><strong>What this is:</strong> a toy analogue, at the scale of a browser tab, of the <em>direction</em> of the paper's Figure 1 — "good views make alignment more sample-efficient than next-token-style bad views". <strong>In plain words:</strong> a good-view pair is two captions of one scene in different words; a bad-view pair is the start and the end of the same caption (what a next-token model sees), or two scrambled copies of one caption. <strong>What it is not:</strong> the paper's 42× result. In the paper the view type shapes how the encoders are <em>trained</em>; here the encoders are fixed and the view type only shapes the <em>anchor pairs</em> the rotation is learned from. Different mechanism, same question: <em>which pairs teach the rotation fastest?</em></div>
       <div class="grid g3" id="viewEx"></div>
       <div class="row">
         <button id="c1" type="button">Add 1 pair</button><button id="c4" type="button">Add 4 pairs</button><button id="c12" type="button" class="sec">Add 12 pairs</button>
@@ -386,10 +404,21 @@ body{overflow-wrap:break-word}
   <p>The practical content of the idea: <strong>if two encoders you already own (or license) agree up to a rotation, you can search, route, match and de-duplicate across them with one small learned map instead of rebuilding anything.</strong> Typical situations: you changed embedding vendor and don't want to re-index everything; one team built search on model A and another on model B; a text model must be lined up with a vision model. This page lets your team measure, on your own text, how much of that agreement is really there <em>before</em> anyone writes integration code.</p>
   <ol class="steps">
     <li><strong>Week 0 — look (free).</strong> Open this page, pick the two encoders closest to the ones you use, add ten of your own real description pairs with "Add my pair", and read the before/after score. Nothing leaves the machine.</li>
-    <li><strong>Week 1 — measure on your data.</strong> Collect 50–200 genuine pairs (the same item described twice by different people or systems). Use the kernel (MIT) to fit the rotation and score it on a held-out set. This is the go/no-go number.</li>
+    <li><strong>Week 1 — measure on your data.</strong> Collect 50–200 genuine pairs (the same item described twice by different people or systems). Use the kernel (MIT) to fit the rotation and score it on a held-out set. This is the go/no-go number: fit on about 70% of the pairs, chosen at random, and report the score only on the other 30%, which the rotation never sees (the lab does exactly this with its 72/40 split). <em>Who:</em> a domain owner supplies and checks the pairs (an afternoon of their time); one engineer runs the kernel; nobody needs GPU access.</li>
     <li><strong>Week 2–3 — pilot.</strong> Wire the rotation into one search or matching path behind a flag. Compare against your current path on real queries.</li>
-    <li><strong>Month 2 — roll out.</strong> Store the rotation (a k×k matrix) with each encoder pair; re-fit when either encoder is upgraded. Keep the shuffled-pairs control in your monitoring: if it stops collapsing to chance, something is leaking.</li>
+    <li><strong>Month 2 — roll out.</strong> <em>Who:</em> the engineer owns the stored bundle (rotation + each encoder's mean and axes) and the monitoring; the domain owner re-checks a sample of pairs whenever an encoder changes. <em>Monitoring:</em> re-score the held-out pairs and re-run the shuffled-pairs control weekly and on any encoder or data change; a falling held-out score or a shuffled score that stops sitting near chance means re-fit or investigate. <em>Size:</em> at k = 24 and 384-dimensional encoders the whole bundle is about 19,800 numbers (under 100 KB as 32-bit floats); store it next to your other model artifacts, under the same access rules. Store the rotation bundle (the k×k matrix plus each encoder's mean and k axes) with each encoder pair; re-fit when either encoder is upgraded. Keep the shuffled-pairs control in your monitoring: if it stops collapsing to chance, something is leaking.</li>
   </ol>
+  <h3>Use the kernel in your own code</h3>
+  <pre>import { makeSpace, fitRotation, toA, toBrotated, nearest, alignReport } from "./kernel.mjs";
+
+// poolA / poolB: embeddings of YOUR unlabeled texts from encoder A and encoder B (any order, no pairing needed)
+// anchorsA[i], anchorsB[i]: embeddings of two genuine descriptions of the same item i
+const space = makeSpace({ poolA, poolB, k: 24 });
+const model = fitRotation(space, anchorsA, anchorsB);          // ONE orthogonal map (the artifact to store)
+const report = alignReport(model, heldOutA, heldOutB);         // before / after on items the map never saw
+
+const q = toBrotated(model, [embeddingFromB(userText)])[0];   // carry B's reading into A's space
+const hits = nearest(q, toA(model, indexVectorsFromA), 5);    // search A's index with it</pre>
 </section>
 
 <section id="brochure" aria-labelledby="h-bro">
@@ -401,7 +430,7 @@ body{overflow-wrap:break-word}
     <div class="card"><h4>CEO</h4><p>Switch or combine AI vendors without a re-platforming programme; keep optionality. A test you can run in an afternoon, with a go/no-go number, before any spend.</p></div>
     <div class="card"><h4>CFO</h4><p>Replaces a recurring retraining and data-licensing line with a one-off labelling task of tens to hundreds of pairs (use the <a href="#cost">calculator</a> with your own figures). Marginal compute is the user's device.</p></div>
     <div class="card"><h4>COO</h4><p>A step in a runbook, not a project: collect pairs, fit, score, flag. Re-fit when a model is upgraded; the shuffled-pairs control is a ready-made monitor.</p></div>
-    <div class="card"><h4>CTO</h4><p>A small, readable, MIT-licensed kernel with a mutation-gated test suite; a k×k matrix as the whole artifact. No new serving infrastructure — applying the rotation is one matrix multiply.</p></div>
+    <div class="card"><h4>CTO</h4><p>A small, readable, MIT-licensed kernel with a mutation-gated test suite; the whole artifact is one small bundle: the k×k rotation plus each encoder's mean and k axes (k×d). No new serving infrastructure — applying it is a subtraction and two small matrix multiplies.</p></div>
     <div class="card"><h4>CISO / DPO</h4><p>Evaluation happens on the endpoint; the page makes no request carrying your text and shows a live ledger of what it contacted (below). No account, no cookie, no analytics. See the security answers.</p></div>
     <div class="card"><h4>Data &amp; search teams</h4><p>Bridge indexes built on different encoders; test an upgrade path on your own data in minutes; see exactly where it fails — the before/after and the controls say so.</p></div>
   </div>
@@ -409,19 +438,20 @@ body{overflow-wrap:break-word}
   <div class="tablewrap"><table><thead><tr><th>Way to get two encoders to interoperate</th><th>Main cost drivers</th><th>Data leaves your estate?</th><th>Time to a first answer</th></tr></thead><tbody>
     <tr><th scope="row">Retrain / fine-tune a joint model</th><td>Paired corpus (licensing or labelling), GPU hours per retrain, repeated on every model change, specialist time</td><td>Often (cloud GPUs, data vendors)</td><td>Weeks</td></tr>
     <tr><th scope="row">Hosted per-seat product or embedding API</th><td>Seats × price × months; per-call fees; re-index on vendor change</td><td>Yes — your text goes to the vendor</td><td>Days (plus procurement)</td></tr>
-    <tr><th scope="row"><strong>One rotation (this)</strong></th><td>A few dozen to a few hundred labelled pairs, once; a k×k matrix to store</td><td><strong>No</strong> — runs in the browser / on your own machines</td><td>Minutes to test, days to pilot</td></tr>
+    <tr><th scope="row"><strong>One rotation (this)</strong></th><td>A few dozen to a few hundred labelled pairs, once; one small bundle to store (a k×k rotation plus each encoder's mean and k axes)</td><td><strong>No</strong> — runs in the browser / on your own machines</td><td>Minutes to test, days to pilot</td></tr>
   </tbody></table></div>
   <p class="mut">Prices are deliberately not printed: they are yours. The <a href="#cost">calculator</a> works from your own rates and labels any example values as illustrative.</p>
   <h3>Security, compliance and data protection — straight answers</h3>
-  <details open><summary>Where does my text go?</summary><p>Nowhere. Embedding runs in your tab, and after the encoders are cached the page works offline. The only network traffic is this page's files, the library from jsDelivr and the encoder weights from Hugging Face — downloads of public files. The ledger below lists every host the page contacted and whether any request carried a body; you can also confirm in your browser's developer tools (Network tab).</p><div id="ledger" class="card mono" aria-live="polite">Ledger starts when the page loads.</div></details>
+  <details open><summary>Where does my text go?</summary><p>Nowhere. Embedding runs in your tab, and after the encoders are cached the page works offline. The only network traffic is this page's files, the library from jsDelivr and the encoder weights from Hugging Face — downloads of public files. The ledger below lists every host the page contacted and whether any request carried a body; you can also confirm in your browser's developer tools (Network tab). The run receipt you can copy from the lab includes this ledger, so you can keep it as a record.</p><div id="ledger" class="card mono" aria-live="polite">Ledger starts when the page loads.</div></details>
+  <details><summary>What does it store on my device?</summary><p>Only files, in your browser's own cache storage: this page, the library and the encoder weights (so it works offline). No cookies, no accounts, no analytics. Your typed text and anchor pairs live in the tab's memory only and are gone when you close it. To remove everything: clear this site's data in your browser settings.</p></details>
   <details><summary>Is personal data processed? Do I need a DPA?</summary><p>For use of this page: no personal data is transmitted to us or to anyone, so there is no processor relationship for the test. If you type personal data into your own browser it stays in that tab's memory and is gone when you close it. Anything built on the kernel inside your estate is your own processing under your own governance.</p></details>
-  <details><summary>Third-party components and licences</summary><p>transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (MIT) run the models; each encoder keeps its own licence on its model card (the lab selector shows the maker). The kernel and page are MIT.</p></details>
-  <details><summary>Supply-chain and integrity</summary><p>The kernel is shipped as readable source inside the page; the page shows its SHA-256 and compares it with a mutation-gate record. The library version is pinned. For regulated use, vendor the library and weights onto your own origin (the loader URLs are constants at the top of the script).</p></details>
+  <details><summary>Third-party components and licences</summary><p>transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (MIT) run the models; each encoder keeps its own licence on its model card (the lab selector shows the maker). The kernel and page are MIT. We pin the library version but have <em>not</em> audited these third-party components; for regulated use, vet and mirror them under your own supply-chain policy.</p></details>
+  <details><summary>Supply-chain and integrity</summary><p>The kernel is shipped as readable source inside the page; the page shows its SHA-256 and compares it with a mutation-gate record. To check it yourself: hash <code>src/kernel.mjs</code> (it must equal the hash shown under "Gate and receipt"), and run <code>node --test test/*.test.mjs</code>; CI fails if the gate record is older than the code, and re-running the gate itself (<code>node scripts/gate.mjs</code>) needs the estate's witness module. The library version is pinned. For regulated use, vendor the library and weights onto your own origin (the loader URLs are constants at the top of the script).</p></details>
   <details><summary>Certifications</summary><p>None claimed. This is a research-grade evaluation tool, not a certified product; we make no SOC 2 or ISO claim.</p></details>
   <h3>Deployment and roll-out</h3>
-  <p>Zero-install: a link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code> to any static host (GitHub Pages, an intranet). Air-gapped: mirror the library and model files onto your own origin. Production use of the idea: ship the kernel (one file) next to your own encoders.</p>
+  <p>Zero-install: a link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code> to any static host (GitHub Pages, an intranet). Air-gapped: mirror the pinned library build (transformers.js 4.3.2, <code>dist/transformers.min.js</code> and the ONNX Runtime wasm it fetches) and the encoder files onto your own origin, then set <code>window.STITCH_TF_URL</code> (library) and <code>window.STITCH_MODEL_HOST</code> (model files) before the page script runs, or edit the constants at the top of it. Prerequisites: any static web server, HTTPS or localhost (service workers and WebGPU require it). Production use of the idea: ship the kernel (one file) next to your own encoders.</p>
   <h3>Support and ownership</h3>
-  <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your pairs, your rotation matrix and anything you build on the kernel. Support is via the repository's issue tracker; there is no service-level agreement unless one is agreed in writing.</p>
+  <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your pairs, your rotation bundle and anything you build on the kernel. Support is via the repository's issue tracker; there is no service-level agreement unless one is agreed in writing.</p>
   <h3>Risks, answered straight</h3>
   <ul>
     <li><strong>"Does it work on my data?"</strong> Only your pairs can say. That is why the go/no-go test is week 1 of the roll-out.</li>
@@ -432,12 +462,13 @@ body{overflow-wrap:break-word}
     <li><strong>Model licences.</strong> Check each encoder's model card for your use.</li>
   </ul>
   <h3>The case for the board</h3>
-  <p>A published theorem (Balestriero &amp; LeCun, 2026) says separately trained encoders can be one rotation apart; a small, gated, open kernel lets your own team test that on your own data this week, at the cost of a few dozen labelled pairs and no data leaving the building. If the number is good, a recurring retraining and licensing line is replaced by a matrix. If it is bad, you learn that cheaply — and the page, by carrying its own failed experiment, shows you what a supplier who reports negatives looks like.</p>
+  <p>A published theorem (Balestriero &amp; LeCun, 2026) says separately trained encoders can be one rotation apart; a small, gated, open kernel lets your own team test that on your own data this week, at the cost of a few dozen labelled pairs and no data leaving the building. If the number is good, a recurring retraining and licensing line is replaced by a small stored bundle of matrices. If it is bad, you learn that cheaply — and the page, by carrying its own failed experiment, shows you what a supplier who reports negatives looks like.</p>
 </section>
 
 <section id="cost" aria-labelledby="h-cost">
   <h2 id="h-cost">Cost calculator — your figures, computed by the gated kernel</h2>
-  <div class="notice">Nothing here is a market price. Enter your own numbers; the arithmetic is <code>costCase()</code> in <code>src/brochure.mjs</code> (mutation-gated). <strong>Worked example</strong> fills <em>illustrative</em> values and is labelled as such.</div>
+  <div class="notice">Nothing here is a market price. Enter your own numbers; the arithmetic is <code>costCase()</code> in <code>src/brochure.mjs</code> (<em>mutation-gated</em>: each arithmetic operator was deliberately broken, one at a time, and the tests had to notice). <strong>Worked example</strong> fills <em>illustrative</em> values and is labelled as such.</div>
+  <p class="mut"><strong>One measured reference point, not a market price:</strong> our own femto-cube round 1 trained its GPU teachers for about 30 cents of rented GPU in total (<a href="https://github.com/sjgant80-hub/femto-cube/blob/main/rounds/r1/RESULT.md" rel="noopener">femto-cube rounds/r1/RESULT.md</a>). That is the scale for very small models; your figures scale with model size and with how often you retrain, so enter your own below.</p>
   <div class="grid g3" id="costForm">
     <div><label for="cPairs">Paired examples you'd otherwise license/label</label><input id="cPairs" type="number" min="0" step="any" inputmode="decimal"></div>
     <div><label for="cPer">Cost per labelled pair (£)</label><input id="cPer" type="number" min="0" step="any" inputmode="decimal"></div>
@@ -458,7 +489,26 @@ body{overflow-wrap:break-word}
 <section id="walk" aria-labelledby="h-walk">
   <h2 id="h-walk">Simulated prospective-client walkthrough</h2>
   <p class="mut">Buyer personas opened the live page cold, clicked every control, read every explainer and number, and reported gaps. This section records what they found and what was changed before release. It is a simulation by the builder (personas played by a local model plus a scripted click-through in a real browser), not a record of real customers.</p>
-  <div id="walkBody"><p class="mut">(walkthrough pending)</p></div>
+  <div id="walkBody"><p><strong>How it was done.</strong> (1) <em>Real-browser click-through:</em> the live page was opened cold in Chrome (WebGPU) and in the Claude app's embedded browser, every button, slider, select and input was exercised (load, add 1 / 8 / 24 / all anchors, reset, k slider, own anchor pair, search by typing / picking / chips, own index lines add and remove, curve +1 / +4 / +12 / reset / averaged sweep, threshold select, 2-D demo learn and reset, cost calculator example / clear / typing, receipt copy), mobile width included. (2) <em>Persona reads:</em> six buyer personas (CEO, CFO, COO, CTO, CISO/DPO, non-technical team lead) were played by a local 7B model (qwen2.5:7b via Ollama, on the builder's own machine) reading the page text and button list; I then checked every point it raised against the page. The local model sometimes reports things the page already answers — those are marked "already on the page" rather than counted as fixes.</p>
+<div class="tablewrap"><table aria-label="Walkthrough findings and what was changed">
+<thead><tr><th scope="col">Who</th><th scope="col">What they found</th><th scope="col">What was done</th></tr></thead>
+<tbody>
+<tr><th scope="row">Click-through</th><td>Encoders would not load: the library bundle first chosen needs a bare module name a plain browser cannot resolve; and the "WASM fallback" failed the same way.</td><td class="fix">Switched to the self-contained build, re-verified on WebGPU in two browsers; fallback path kept and tested to fail loudly, not silently.</td></tr>
+<tr><td>Click-through</td><td>Loading stalled in a background tab (it waited on a screen-refresh callback that never fires there).</td><td class="fix">Replaced with a timer; the load flow no longer depends on the tab being visible.</td></tr>
+<tr><td>Click-through</td><td>After the first search the "index size" counter disappeared (the results box rewrote it), which would break adding your own lines.</td><td class="fix">Counter moved outside the results box; add / remove of own lines re-tested.</td></tr>
+<tr><td>Click-through</td><td>Searching with zero anchors labelled the output "through the rotation" although no rotation existed yet.</td><td class="fix">A notice now says it is the identity map until anchors are added.</td></tr>
+<tr><td>Click-through</td><td>On a 375 px phone the page scrolled sideways (long hashes, one unwrapped table); example queries named things that are not in the 40-item index.</td><td class="fix">Wrapping and table scrolling fixed (document width = viewport); example queries now match items that exist.</td></tr>
+<tr><td>Click-through</td><td>The first-time download size was not shown (about 223 MB for the default pair on WebGPU).</td><td class="fix">The exact size for the chosen pair is now shown before pressing Load.</td></tr>
+<tr><td>CTO (found by checking its question)</td><td>The page said "a k×k matrix is the whole artifact". That was wrong: applying the rotation also needs each encoder's mean and k axes.</td><td class="fix">Corrected everywhere to "one small bundle", with its size (about 19,800 numbers at k = 24, 384-d) and a code snippet for using the kernel.</td></tr>
+<tr><td>CEO</td><td>Could not see how the rotation is stored and used in production; how the demo scenes ensure "genuine" second observations.</td><td class="fix">Bundle + snippet added; a note above the lab now says plainly the scenes are hand-written by one author, not independent annotators. (Its claim that the 42× figure is not marked as cited was wrong — it is labelled as cited in several places; already on the page.)</td></tr>
+<tr><td>CFO</td><td>No concrete cost data to trust; "mutation-gated" unexplained; where data is stored.</td><td class="fix">One measured reference point added (our own femto-cube round 1: about 30 cents of rented GPU, linked); "mutation-gated" explained in a line; a "what does it store on my device" answer added. Prices stay the buyer's own inputs by design.</td></tr>
+<tr><td>COO</td><td>How the held-out set is chosen; who monitors the shuffled-pairs control and how often; where the bundle lives; how to self-host.</td><td class="fix">Adoption now says: fit on ~70% of pairs, score on the other ~30%; weekly and on-change re-scoring with named owners; bundle size and where to keep it; air-gap steps with two override hooks (<code>STITCH_TF_URL</code>, <code>STITCH_MODEL_HOST</code>).</td></tr>
+<tr><td>CISO / DPO</td><td>No certifications; third-party components not vetted; how to verify the gate; support is only an issue tracker.</td><td class="fix">"None claimed" stays (it is true); we now say the third-party components are pinned but not audited by us; verification steps for the kernel hash and gate are written out; no SLA is stated plainly. The "support" point is accepted as a real limit, not hidden.</td></tr>
+<tr><td>Non-technical lead</td><td>"Good/bad views", "Procrustes", "toy scale" unclear before the lab.</td><td class="fix">Plain-English glossary linked from the top; "toy scale" defined against the paper's range; good/bad views explained with a one-line example in Demo 2.</td></tr>
+<tr><td>CTO</td><td>Encoders are not JEPAs; hand-written scenes; corrupted-copy control shares words; no image encoder.</td><td>Already on the page (the notice under "Read this first" and "Limits we state ourselves") — verified present, not re-worded.</td></tr>
+</tbody></table></div>
+<p class="mut">Not covered by this simulation: a human buyer's reaction, and visual polish beyond layout checks (the embedded browser used for the click-through cannot take screenshots while its pane is hidden). Real feedback is welcome as repository issues.</p>
+</div>
 </section>
 
 <section id="trust" aria-labelledby="h-trust">
@@ -803,7 +853,7 @@ export function money(x, symbol = '£') {
 <script type="module">
 // platonic-stitch — page script. All the math lives in the gated kernel (src/kernel.mjs, src/brochure.mjs), which this
 // page executes from the exact embedded bytes (see #kernel-src). This file only does DOM, model loading and wiring.
-const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';
+const TF_URL = window.STITCH_TF_URL || 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js';   // override for air-gapped mirrors
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, attrs = {}, ...kids) => {
   const n = document.createElement(tag);
@@ -890,7 +940,12 @@ for (const m of MODELS) for (const sel of [selA, selB]) sel.append(el('option', 
 selA.value = SCENES_DOC.defaultA; selB.value = SCENES_DOC.defaultB;
 const specOf = (id) => MODELS.find((m) => m.id === id);
 function infoText(spec) { return `${spec.dim}-dimensional · weights ≈ ${spec.sizeMB.q8} MB (WASM/q8) or ${spec.sizeMB.fp32} MB (WebGPU/fp32), downloaded once and cached.`; }
-function refreshInfo() { $('#infoA').textContent = infoText(specOf(selA.value)); $('#infoB').textContent = infoText(specOf(selB.value)); }
+function refreshInfo() {
+  const A = specOf(selA.value), Bm = specOf(selB.value);
+  $('#infoA').textContent = infoText(A); $('#infoB').textContent = infoText(Bm);
+  const same = A.id === Bm.id, tot = (k) => (same ? A.sizeMB[k] : A.sizeMB[k] + Bm.sizeMB[k]);
+  $('#dlEst').textContent = `This pair downloads about ${tot('fp32').toFixed(0)} MB on WebGPU (fp32) or ${tot('q8').toFixed(0)} MB on the CPU/WASM path (q8) the first time, plus the runtime files; after that it is cached.` + (same ? ' (Same encoder on both sides: loaded twice, downloaded once.)' : '');
+}
 selA.addEventListener('change', refreshInfo); selB.addEventListener('change', refreshInfo); refreshInfo();
 $('#chanceTxt').textContent = pct(1 / NT);
 
@@ -905,6 +960,7 @@ async function getTF() {
   if (S.tf) return S.tf;
   S.tf = await import(TF_URL);
   S.tf.env.allowLocalModels = false;
+  if (window.STITCH_MODEL_HOST) S.tf.env.remoteHost = window.STITCH_MODEL_HOST;   // air-gapped mirror of the Hub files
   return S.tf;
 }
 function makeBar(label) {
@@ -1332,7 +1388,7 @@ function renderTraceRef() {
   row('Shuffled-pairs control', `top-1 ${f(R.shuffledControl.top1)} (chance ${f(1 / R.nTest)})`);
   row('Encoder A on its own two views', `top-1 ${f(R.withinModelCeiling.top1)}`);
   for (const m of Object.keys(R.curve)) row(`Curve: ${m}`, R.curve[m].map((p) => `${p.n}: ${(100 * p.top1).toFixed(0)}%`).join(' · '));
-  box.replaceChildren(el('div', { class: 'tablewrap' }, t), el('p', { class: 'mut', text: 'A recorded run in Node on the builder\'s machine (CPU, fp32) with this page\'s kernel and scenes — to show what a run looks like before you do yours. Your browser\'s numbers will differ slightly (different precision/device) and are the ones that count.' }));
+  box.replaceChildren(el('div', { class: 'tablewrap' }, t), el('p', { class: 'mut', text: 'A recorded run in Node on the builder\'s machine (CPU, fp32) with this page\'s kernel and scenes — to show what a run looks like before you do yours. Your browser\'s numbers can differ noticeably (the CPU/WASM path runs 8-bit quantised weights, WebGPU runs full precision; on one check the same pair scored 80.0% on WebGPU and 72.5% on WASM with all 72 anchors) and are the ones that count.' }));
 }
 function receipt() {
   const an = S.ready ? currentAnchors() : { A: [] };
