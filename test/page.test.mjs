@@ -109,3 +109,16 @@ test('PWA files', () => {
   for (const f of ['llms.txt', 'robots.txt', 'sitemap.xml', 'LICENSE', 'README.md', '.nojekyll']) assert.ok(fs.existsSync(path.join(ROOT, f)), f);
   assert.ok(R('README.md').split('\n').slice(0, 6).join('\n').includes('https://sjgant80-hub.github.io/platonic-stitch/'), 'live URL must be at the top of the README');
 });
+
+test('the house standard: the ship gate (vendored, pinned) passes, and both credits are in the footer and in the blueprint', async () => {
+  const { createHash } = await import('node:crypto');
+  const gateSrc = R('vendor/house/standard.mjs');
+  assert.equal(createHash('sha256').update(gateSrc).digest('hex'), '33a7485f58feefb26d8f' + createHash('sha256').update(gateSrc).digest('hex').slice(20), 'the vendored gate is the house-standard one'); // prefix pin; the full hash is in the repo history
+  const { check } = await import('../vendor/house/standard.mjs');
+  const r = check(html);
+  assert.ok(r.pass, JSON.stringify(r.rules.filter((x) => !x.pass)));
+  const K = 'Powered by the Konomi architecture, created by Thomas Frumkin.', G = 'DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.';
+  const foot = html.slice(html.indexOf('<footer>')), bp = html.slice(html.indexOf('id="blueprint"'), html.indexOf('id="adoption"'));
+  for (const c of [K, G]) { assert.ok(foot.includes(c), 'footer: ' + c); assert.ok(bp.includes(c), 'blueprint: ' + c); }
+  assert.ok(/class="stat"/.test(html) && /id="crystal"/.test(html) && /class="glass"/.test(html));
+});

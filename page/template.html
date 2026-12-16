@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>platonic-stitch — join two separately-trained AI models with one rotation, in your own browser</title>
 <meta name="description" content="Run the central claim of Balestriero & LeCun's Platonic Representation paper in your browser: two separately-trained text encoders joined by ONE learned rotation — no retraining, no data leaves the tab. Live before/after scores, good-vs-bad views curve, and our own honest negative.">
-<meta name="theme-color" content="#1f5f8b">
+<meta name="theme-color" content="#02070c">
 <link rel="canonical" href="https://sjgant80-hub.github.io/platonic-stitch/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -19,7 +19,7 @@
 </style>
 </head>
 <body>
-<noscript><div style="padding:16px;background:#fff4de;border-bottom:2px solid #7a4f00">This page runs two AI models in your browser, so it needs JavaScript. The explanation below still reads without it; the live lab does not.</div></noscript>
+<noscript><div style="padding:16px;background:#2b2410;color:#ffcf6a;border-bottom:2px solid #ffcf6a">This page runs two AI models in your browser, so it needs JavaScript. The explanation below still reads without it; the live lab does not.</div></noscript>
 {{BODY}}
 <script type="text/plain" id="kernel-src">{{KERNEL}}</script>
 <script type="text/plain" id="brochure-src">{{BROCHURE}}</script>
@@ -27,6 +27,9 @@
 <script type="application/json" id="models-json">{{MODELS}}</script>
 <script type="application/json" id="gate-json">{{GATE}}</script>
 <script type="application/json" id="ref-json">{{REF}}</script>
+<script>
+{{HOUSE}}
+</script>
 <script type="module">
 {{APP}}
 </script>
