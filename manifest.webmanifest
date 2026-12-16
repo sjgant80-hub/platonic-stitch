@@ -1,0 +1,11 @@
+{
+  "name": "platonic-stitch",
+  "short_name": "stitch",
+  "description": "Join two separately-trained AI models with one rotation, in your own browser.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#1f5f8b",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

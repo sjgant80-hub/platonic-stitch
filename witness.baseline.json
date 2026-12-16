@@ -1,0 +1,113 @@
+[
+  {
+    "source": "brochure.mjs",
+    "mutation": "> → >=",
+    "snippet": "const num = (x) => (typeof x === 'number' && Number.isFinite(x) && x > 0 ? Math.min(x, cap",
+    "reason": "equivalent by construction: the only value where `x > 0` and `x >= 0` differ is x = 0, and both branches then yield 0 (Math.min(0, cap) = 0 on one side, the literal 0 on the other). No input can observe the difference."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 79,
+    "mutation": "< → <=",
+    "snippet": "for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) off += A[p][q] * A[p][q];",
+    "reason": "the p = n iteration starts its inner loop at q = n + 1, which is empty: nothing is added to off, so the value is identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 80,
+    "mutation": "< → <=",
+    "snippet": "if (off < 1e-22) break;",
+    "reason": "differs only when the off-diagonal mass equals 1e-22 exactly (a measure-zero set of matrices); the one extra sweep it would trigger rotates away a mass of 1e-22, far below the resolution of the eigenvalues (1e-16 relative). Not observable."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 81,
+    "mutation": "< → <=",
+    "snippet": "for (let p = 0; p < n - 1; p++) {",
+    "reason": "the p = n − 1 iteration has an empty inner loop (q starts at n): a no-op, output identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 81,
+    "mutation": "- 1 → + 1",
+    "snippet": "for (let p = 0; p < n - 1; p++) {",
+    "reason": "iterations p = n − 1 and p = n have empty inner loops (q starts at n and n + 1): no-ops, output identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 84,
+    "mutation": "< → <=",
+    "snippet": "if (Math.abs(apq) < 1e-300) continue;",
+    "reason": "differs only when |apq| equals 1e-300 exactly; computing instead of skipping that rotation changes entries by at most ~1e-300 in magnitude — not observable at double precision."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 89,
+    "mutation": "< → <=",
+    "snippet": "for (let k = 0; k < n; k++) { const apk = A[p][k], aqk = A[q][k]; A[p][k] = c * apk - s * ",
+    "reason": "k = n reads A[p][n] (undefined) and writes NaN into an extra array property at index n that is never read afterwards (every later read uses k < n): the returned eigenvalues and vectors are identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 107,
+    "mutation": "< → <=",
+    "snippet": "for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) G[i][j] = G[j][i];",
+    "reason": "j = i copies G[i][i] onto itself: a no-op."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 111,
+    "mutation": "> → >=",
+    "snippet": "if (!(values[r] > EPS)) break;",
+    "reason": "differs only when an eigenvalue equals 2^-40 exactly (a measure-zero set); the extra axis it would admit carries variance ≈ 1e-14: not observable."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 137,
+    "mutation": "< → <=",
+    "snippet": "for (let r = 0; r < k; r++) {",
+    "reason": "r = k reads values[k] (undefined) → s = 0, and the very next line breaks on s = 0: a no-op, output identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 139,
+    "mutation": "> → >=",
+    "snippet": "if (!(s > rankTol * Math.max(smax, 1e-300)) || s < 1e-12) break;",
+    "reason": "differs only when a singular value equals rankTol·smax exactly (a measure-zero set of inputs)."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 139,
+    "mutation": "< → <=",
+    "snippet": "if (!(s > rankTol * Math.max(smax, 1e-300)) || s < 1e-12) break;",
+    "reason": "differs only when a singular value equals 1e-12 exactly (a measure-zero set of inputs)."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 170,
+    "mutation": "< → <=",
+    "snippet": "for (let j = 0; j < n; j++) if (j !== i && sims[j] > own) rank++;",
+    "reason": "j = n reads sims[n] (undefined) and `undefined > own` is false: a no-op, rank is unchanged."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 225,
+    "mutation": "< → <=",
+    "snippet": "if (!Number.isInteger(n) || n > 1e6 || !Number.isInteger(m) || m < 0 || typeof rng !== 'fu",
+    "reason": "m = 0: the guard returns [] where the unmutated code returns idx.slice(0, 0) = [] — identical."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 227,
+    "mutation": "> → >=",
+    "snippet": "for (let i = n - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [idx[i], idx[j]] ",
+    "reason": "i = 0: j = floor(rng()·1) = 0, so the swap exchanges an element with itself: a no-op."
+  },
+  {
+    "source": "kernel.mjs",
+    "line": 243,
+    "mutation": "> → >=",
+    "snippet": "for (let i = out.length - 1; i > 0; i--) { const j = Math.max(0, i - 1 - Math.floor(rng() ",
+    "reason": "i = 0: j = max(0, −1 − …) = 0, so the swap exchanges an element with itself: a no-op."
+  }
+]

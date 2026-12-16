@@ -1,0 +1,36 @@
+{
+ "clean": true,
+ "killed": 160,
+ "total": 176,
+ "survived": 0,
+ "ignored": 16,
+ "fuzzFns": 32,
+ "fuzzClean": true,
+ "files": {
+  "src/kernel.mjs": {
+   "clean": true,
+   "killed": 146,
+   "total": 161,
+   "survived": 0,
+   "ignored": 15,
+   "fuzzFns": 30
+  },
+  "src/brochure.mjs": {
+   "clean": true,
+   "killed": 14,
+   "total": 15,
+   "survived": 0,
+   "ignored": 1,
+   "fuzzFns": 2
+  }
+ },
+ "at": "2026-12-16T19:05:14.691Z",
+ "source": {
+  "src/kernel.mjs": "6efe352716e1e150d3f25d16f3beb3f6e5f482f941e49290a3a47adea76d2775",
+  "src/brochure.mjs": "c7b7479d71b37f4986b7d56880dca7c6e38d540679662427de9776b317faf3ef"
+ },
+ "tests": {
+  "test/kernel.test.mjs": "afff5ea54e320fbad05809a0820740bd3ccf196d6af788b78096b356323df186",
+  "test/brochure.test.mjs": "8a2d5cf49acda1605485c803e3f012c0026ee3aa0e8633b936b2309cc3075ab3"
+ }
+}

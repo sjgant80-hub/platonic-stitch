@@ -1,0 +1,17 @@
+# platonic-stitch
+
+> A live, in-browser test of the central claim of Balestriero & LeCun, "Proving and Improving the Platonic Representation Hypothesis with JEPAs" (arXiv:2610.39302): two separately-trained encoders agree up to ONE rotation. Load two small text encoders with transformers.js (WebGPU, WASM fallback), learn one orthogonal map (Procrustes) from a few anchor pairs, and search one model's index with the other model's reading of your text. No data leaves the browser.
+
+- Live page: https://sjgant80-hub.github.io/platonic-stitch/
+- Source (MIT): https://github.com/sjgant80-hub/platonic-stitch
+- Supplier: AI Native Solutions
+
+## What runs live (your own numbers)
+- Rotation-stitch: before/after alignment on 40 held-out scenes, with shuffled-pairs and identity controls.
+- Good views vs bad views at toy scale (two descriptions vs prefix->continuation vs two corruptions); a toy analogue of the direction of the paper's Figure 1, not its 42x result.
+
+## What is only cited to the paper
+- 42x fewer samples for good views than next-token prediction; a 109M text JEPA vs LLMs up to 72B; the scaling law; captioning with CIDEr .838; pair-free zero-shot results.
+
+## Honest negative
+- Our femto-cube round 7 tried the mechanism on composing tiny models and it came back RED (C1 77.5% vs an 85% bar; stitch tied a vote 245=245): https://sjgant80-hub.github.io/femto-cube/
