@@ -1,513 +1,385 @@
-<a class="skip" href="#train">Skip to the JEPA lab</a>
-<header>
-  <div class="brand">AI Native Solutions · platonic-stitch</div>
-  <h1>Train an encoder from scratch in your browser. Bridge any two AI models with one rotation.</h1>
-  <p class="lede">Two tools, both running entirely in your tab. <strong>Train</strong> a small encoder on <em>your own</em> descriptions (or watch the paper's image and text encoders train from nothing, live, on your graphics chip). <strong>Bridge</strong> two separately-built models with <strong>one rotation</strong> learned from a few of your own example pairs — then search one model's index with the other's reading of your words, and save the bridge as a file.</p>
-  <p class="mut">The science behind it: <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em> by <strong>Randall Balestriero and Yann LeCun</strong> (<a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv 2610.39302</a>, submitted 29 Oct 2026): encoders trained separately on <em>good views</em> of the same world agree up to one rotation. This page trains the paper's objective itself and reports what your device measures. Every number is <strong>from your own run</strong>, from the <strong>sealed run</strong> recorded with this build, or <strong>cited to the paper</strong> — each labelled.</p>
-  <p class="mut credit-top">Powered by the Konomi architecture, created by Thomas Frumkin. · DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</p>
-  <nav class="toc" aria-label="Sections">
-    <a href="#split">Run vs cited</a><a href="#start">Start here</a><a href="#train">JEPA lab</a><a href="#own">Train on your data</a><a href="#lab">Bridge builder</a><a href="#how">How it works</a><a href="#paper">The paper</a><a href="#critique">The critique</a><a href="#negative">Our negative</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#brochure">Brochure</a><a href="#cost">Cost</a><a href="#walk">Buyer walkthrough</a><a href="#trust">Gate &amp; receipt</a>
-  </nav>
+<a class="skip" href="#lab">Skip to the live lab</a>
+<header class="hero" id="top">
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one claim on this page: cyan when it passed, red when it failed, gold when it is cited from the paper and not run here."></canvas>
+  <div class="hero-shade"></div>
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="eyebrow">AI Native Solutions · platonic-stitch</p>
+        <h1>Two AI models. <em>One rotation.</em></h1>
+        <p class="sub">Load two text-embedding models built by different teams. Learn one rotation from a few paired examples, then search one model's index with the other. It runs in your tab: no retraining, nothing uploaded.</p>
+        <div class="cta"><a class="btn primary" href="#boot">Load the encoders ↓</a><a class="btn ghost" href="#result">The numbers</a></div>
+      </div>
+        <div class="glass" id="boot">
+          <h3>1 · Load two encoders</h3>
+          <div class="grid g2">
+            <div><label for="selA">Encoder A (the target space)</label><select id="selA"></select><div class="mut" id="infoA"></div></div>
+            <div><label for="selB">Encoder B (carried into A's space)</label><select id="selB"></select><div class="mut" id="infoB"></div></div>
+          </div>
+          <div class="row">
+            <button id="btnLoad" type="button">Load both encoders</button>
+            <label for="selDev" class="mut" style="margin:0;font-weight:500">Device: </label><select id="selDev" style="width:auto;display:inline-block"><option value="auto">auto (WebGPU if present, else WASM)</option><option value="wasm">force WASM (CPU)</option></select>
+            <span id="devBadge" class="badge" role="status">device not chosen yet</span>
+          </div>
+          <div id="dlEst" class="mut" aria-live="polite"></div>
+          <div id="devMsg" class="status" role="status" aria-live="polite"></div>
+          <div id="loadBars" class="grid g2"></div>
+          <div id="embedWrap" hidden><div class="status" id="embedMsg" role="status" aria-live="polite"></div><progress id="embedProg" max="1" value="0" aria-label="Embedding progress"></progress></div>
+          <div id="bootErr" class="notice err" role="alert" hidden></div>
+          <p class="mut">Using the same encoder on both sides is allowed (a sanity check: the rotation then has nothing to fix). Offline? If you've loaded these encoders before, they load from your browser's cache.</p>
+        </div>
+    </div>
+  </div>
+  <p class="facet" id="facet" aria-live="polite">Hover a face: each is one claim on this page.</p>
 </header>
 <main id="main">
 
-<section id="split" aria-labelledby="h-split">
-  <h2 id="h-split">What you can run, and what is cited</h2>
-  <div class="split2">
-    <div class="live">
-      <span class="tagline">WHAT YOU CAN RUN RIGHT HERE</span>
-      <h3>Training, alignment and bridging — real numbers from your browser</h3>
-      <ol>
-        <li><strong>The JEPA lab.</strong> An image JEPA and a text JEPA are trained <em>from scratch</em>, separately, with the paper's objective (LeJEPA: invariance to the mean of the views plus SIGReg), on a procedural world of 1,800 scenes rendered as pictures and as captions. Text is trained three more ways — masked spans, prefix→continuation, and a next-token model. You watch how well each text encoder ends up aligned with the image encoder, against the number of items it has seen.</li>
-        <li><strong>The one-rotation showcases.</strong> A captioner (image → nearest caption) built from <em>one</em> learned rotation, and a rotation found with <em>no pairs at all</em>.</li>
-        <li><strong>Train on your own data.</strong> Paste your own descriptions; a text encoder is trained from scratch on them, scored on items it never saw, and exported.</li>
-        <li><strong>The bridge builder.</strong> Two pretrained encoders, one rotation from your pairs, scored on your held-out pairs, exported as a file.</li>
-      </ol>
-      <p class="mut"><strong>Scale:</strong> small networks, a 1,800-scene world, minutes of compute on your device — against the paper's range of 145,000 captions up to the texts of 940 million web images.</p>
-    </div>
-    <div class="paper">
-      <span class="tagline">WHAT THE PAPER REPORTS AT RESEARCH SCALE</span>
-      <h3>Cited to the paper — not reproduced here</h3>
-      <ul>
-        <li>Good views need <strong>42× fewer training samples</strong> than next-token prediction on the same corpus to reach the same alignment.</li>
-        <li>A <strong>109M-parameter</strong> text JEPA aligns with DINOv2 and CLIP image encoders better than every language model the authors tested, up to <strong>72B</strong> parameters.</li>
-        <li>A <strong>scaling law of alignment</strong> predicts unseen runs within seed noise (from 145k captions to the texts of 940M web images).</li>
-        <li>One rotation turns separately trained encoders into an image captioner (<strong>CIDEr .838</strong> on COCO); with no pairs, <strong>64%</strong> top-5 on ImageNet-100 against ≤56% for language models up to 8B.</li>
-      </ul>
-      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. The toy-scale analogue of the 42× is measured live below and is not that number.</p>
-    </div>
+<section class="pad" id="result">
+  <div class="wrap">
+    <p class="kline reveal">The reference run · fresh scenes held out</p>
+    <h2 class="claim reveal">One rotation took retrieval <b>from 5% to 80%.</b></h2>
+    <div class="stats" id="receipts">{{RECEIPTS}}</div>
   </div>
 </section>
 
-<section id="start" aria-labelledby="h-start">
-  <h2 id="h-start">Start here</h2>
-  <ol class="steps">
-    <li><strong>Press “Train the paper's encoders” in the JEPA lab.</strong> Pick Quick, Standard or Full. A worker trains an image JEPA, then four text encoders, on your WebGPU chip (or your CPU if there is none). Curves draw live.</li>
-    <li><strong>Read the two charts.</strong> Mutual 10-NN (fits nothing) and the residual after one rotation: the good-view text encoder should climb above the others, and its residual fall. The line under the charts says how many items each regime needs.</li>
-    <li><strong>Press the showcases.</strong> A captioner from one rotation fitted on a handful of pairs; a rotation found with none.</li>
-    <li><strong>Train on your own text.</strong> Paste descriptions (two or more per item), press Train, read your held-out scores, search your items, download the encoder.</li>
-    <li><strong>Build a bridge.</strong> Load two pretrained encoders, paste your pairs, read the before/after on your held-out pairs, download the bridge file.</li>
-    <li><strong>Compare with the sealed run</strong> recorded with this build: three seeds, a world seed never touched during development, claims written before it was scored.</li>
-  </ol>
-  <details id="glossary"><summary>Words used on this page, in plain English</summary>
-    <dl>
-      <dt>JEPA</dt><dd>Joint-Embedding Predictive Architecture: train an encoder so that two views of the same thing land close together in embedding space, while a regulariser stops everything collapsing to one point.</dd>
-      <dt>Good views / bad views</dt><dd>Good views are two genuine observations of one scene (two photographs, two captions). Bad views are corruptions of one observation (two maskings of one caption) or next-token's positives (a prefix and its continuation).</dd>
-      <dt>SIGReg / LeJEPA</dt><dd>The regulariser and objective the paper trains with: push the embeddings toward an isotropic Gaussian (tested on random 1-D slices) while keeping each item's views close to their mean.</dd>
-      <dt>Rotation</dt><dd>Turning a whole cloud of points around without stretching it. The paper says encoders trained on good views are one rotation apart.</dd>
-      <dt>Mutual 10-NN</dt><dd>For each item, the overlap between its 10 nearest neighbours in one encoder and in the other. Fits nothing; 1 = identical neighbourhoods.</dd>
-      <dt>Residual</dt><dd>After the best single rotation, how far apart the two encoders' whitened embeddings still are: 0 = the same up to the rotation, 1 = unrelated.</dd>
-      <dt>R@1</dt><dd>How often an image's nearest caption (after the rotation) is its own.</dd>
-      <dt>Procrustes</dt><dd>The classic maths for “find the rotation that best lines up two sets of points”.</dd>
-      <dt>Held-out</dt><dd>Items the encoders and the rotation never saw. Scores on them are honest.</dd>
-    </dl>
-  </details>
-</section>
-
-<section id="train" aria-labelledby="h-train">
-  <h2 id="h-train">The JEPA lab — train the paper's encoders from scratch <span class="tagline">YOUR RUN</span></h2>
-  <p>The world is procedural, so it runs offline with no dataset: a scene is two objects (6 shapes × 5 colours) side by side or one above the other. A <strong>picture</strong> of a scene carries its own nuisance (camera shift, object size, hue, background, noise); a <strong>caption</strong> carries its own (synonyms, which object is mentioned first, openers, verbs). The image encoder and the text encoder never see each other's data. The training kernel is the gated code in <code>src/</code>; the matrix multiplies run on WebGPU.</p>
-  <div class="card">
-    <div class="grid g3">
-      <div><label for="trPreset">Training length</label><select id="trPreset"><option value="quick">Quick — 750 steps × 128 items</option><option value="standard" selected>Standard — 1,500 steps</option><option value="full">Full — 3,000 steps (the sealed design)</option></select></div>
-      <div><label for="trSeed">Seed</label><input id="trSeed" type="number" min="1" step="1" value="1" inputmode="numeric"></div>
-      <div><label for="trImageBad" style="margin-top:2.1em"><input id="trImageBad" type="checkbox" style="width:auto;min-height:0"> also train the bad-view image encoder (adds a run)</label></div>
-    </div>
-    <div class="row"><button id="trStart" type="button">Train the paper's encoders</button><button id="trStop" type="button" class="sec" disabled>Stop</button><button id="trRecorded" type="button" class="sec">Show the recorded sealed run</button><button id="trDownload" type="button" class="sec">Download this run (JSON)</button><span id="trDevice" class="badge">not started</span></div>
-    <div id="trStatus" class="status" role="status" aria-live="polite">Pick a length and press Train. Nothing leaves your device.</div>
-    <div id="trRuns" class="grid g2"></div>
-  </div>
-  <h3>Alignment against training items seen</h3>
-  <div class="legend" id="trLegend"></div>
-  <div class="grid g2">
-    <div class="chartbox"><svg id="chartAlign" viewBox="0 0 760 330" role="img" aria-labelledby="caT caD" style="width:100%;height:auto"><title id="caT">Mutual 10-NN between each text encoder and the image JEPA against items seen</title><desc id="caD">One line per training regime: good views, masked spans, prefix to continuation, next-token. Values are in the table below.</desc></svg></div>
-    <div class="chartbox"><svg id="chartRes" viewBox="0 0 760 330" role="img" aria-labelledby="crT crD" style="width:100%;height:auto"><title id="crT">Residual after one rotation against items seen</title><desc id="crD">Lower is better aligned. One line per training regime.</desc></svg></div>
-  </div>
-  <div id="trTable"></div>
-  <div id="trRatio" class="status" role="status" aria-live="polite"></div>
-  <div id="trShow" hidden>
-    <h3>Showcase 1 — a captioner made of one rotation</h3>
-    <p>The image encoder and the text encoder were trained separately. One rotation, fitted on a few image–caption pairs, is all that joins them: an image is rotated into the text space and the nearest caption is read out. Scored against the scene the retrieved caption describes.</p>
-    <div class="row"><label for="capPairs" style="margin:0">Pairs used to fit the rotation:</label><select id="capPairs" style="width:auto"><option value="8">8</option><option value="16" selected>16</option><option value="64">64</option><option value="300">300</option></select><button id="btnCap" type="button" class="sec">Caption the test images</button></div>
-    <div id="capOut"></div>
-    <h3>Showcase 2 — a rotation found with no pairs</h3>
-    <p>No image–caption pair is used to find the rotation. Each cloud is whitened with its own statistics; points are matched by the rotation-invariant geometry of their neighbourhoods; Procrustes and nearest-neighbour matching alternate. The true pairing is used only afterwards, to score.</p>
-    <div class="row"><button id="btnPF" type="button" class="sec">Find the rotation with no pairs</button></div>
-    <div id="pfOut" class="status" role="status" aria-live="polite"></div>
-    <h3>How many pairs does the rotation need?</h3>
-    <div class="row"><button id="btnPairs" type="button" class="sec">Plot R@1 against pairs used</button></div>
-    <div class="chartbox"><svg id="chartPairs" viewBox="0 0 760 330" role="img" aria-labelledby="cpT cpD" style="width:100%;height:auto"><title id="cpT">Retrieval against the number of pairs used to fit the rotation</title><desc id="cpD">Image to caption R@1 on held-out scenes for the good-view and next-token text encoders.</desc></svg></div>
-    <div id="pairsNote" class="mut"></div>
-  </div>
-  <h3>The sealed run, recorded with this build</h3>
-  <p>Before the sealed run was scored, the design, the kernels' hashes and four claims with bars were committed (<code>CLAIMS.md</code>, <code>SEAL.json</code>). The run: 3 model seeds, a world seed never used in development (7771217), 300 validation and 300 test scenes the encoders never train on, 3,000 steps × 128 items, on the CPU in Node from the same kernel the page runs. The tables below are computed from that file.</p>
-  <div id="sealedView" aria-live="polite"><p class="mut">Loading the recorded run…</p></div>
-</section>
-
-<section id="own" aria-labelledby="h-own">
-  <h2 id="h-own">Train an encoder on your own data</h2>
-  <p>Give it items — each one described two or more times, in different words (product titles and their descriptions, a question and its paraphrase, a ticket and its summary). A text encoder is trained <strong>from scratch</strong> on them in your browser with the paper's good-view objective, and compared with two other ways of training on the same text. It is scored on items it never saw: given one description, can it find the other? Then search your items with it and download the encoder.</p>
-  <div class="card">
-    <label for="ownData">Your items</label>
-    <textarea id="ownData" style="min-height:170px" placeholder="red mug with a handle || a crimson cup with a grip&#10;&#10;two lines on consecutive rows are one item too:&#10;wireless mouse with usb receiver&#10;cordless computer mouse, usb dongle"></textarea>
-    <div class="row"><button id="ownExample" type="button" class="sec">Load the example (112 scenes, two descriptions each)</button><label for="ownFileData" class="mut" style="margin:0;font-weight:500">or open a text file:</label><input id="ownFileData" type="file" accept=".txt,.csv,text/plain" style="width:auto"></div>
-    <div id="ownParse" class="status" role="status" aria-live="polite">Paste items: each item is two or more descriptions of the same thing — on consecutive lines (blank line between items) or on one line separated by ||.</div>
-    <div class="row"><label for="ownSteps" style="margin:0">Training length</label><select id="ownSteps" style="width:auto"><option value="600">600 steps (≈ 1 min)</option><option value="1500" selected>1,500 steps</option><option value="3000">3,000 steps</option></select><button id="ownTrain" type="button">Train from scratch on my data</button><button id="ownStop" type="button" class="sec" disabled>Stop</button></div>
-    <div id="ownStatus" class="status" role="status" aria-live="polite"></div>
-    <div id="ownRuns" class="grid g3"></div>
-    <div id="ownTable"></div>
-    <div id="ownSearchBox" hidden>
-      <h3>Use the encoder you trained</h3>
-      <div id="ownModelInfo" class="mut"></div>
-      <label for="ownQuery">Search your items by meaning</label>
-      <div class="row"><input id="ownQuery" class="grow" type="text" placeholder="type anything…" maxlength="300" autocomplete="off"><button id="ownSearch" type="button">Search</button><button id="ownExport" type="button" class="sec">Download the encoder (JSON)</button></div>
-      <div id="ownResults" aria-live="polite"></div>
-    </div>
-    <div class="row"><label for="ownFileModel" class="mut" style="margin:0;font-weight:500">Already have one? Load a saved encoder:</label><input id="ownFileModel" type="file" accept=".json,application/json" style="width:auto"></div>
+<section class="pad alt" id="claims">
+  <div class="wrap">
+    <p class="kline reveal">What this page claims</p>
+    <h2 class="claim reveal">Run, <b>or cited.</b> Never blurred.</h2>
+    <div class="stack reveal" id="claimStack">{{STACK}}</div>
   </div>
 </section>
 
-<section id="lab" aria-labelledby="h-lab">
-  <h2 id="h-lab">The bridge builder — join two pretrained encoders with one rotation <span class="tagline">YOUR RUN</span></h2>
-  <p>Take two small text encoders built by different teams. Show them pairs — the same thing described twice — and this learns <strong>one rotation</strong> that carries the second model's reading into the first model's space. No retraining. Score it on held-out pairs, search across models, save the bridge.</p>
-
-  <div class="card" id="boot">
-    <h3>1 · Load two encoders</h3>
-    <div class="grid g2">
-      <div><label for="selA">Encoder A (the target space)</label><select id="selA"></select><div class="mut" id="infoA"></div></div>
-      <div><label for="selB">Encoder B (carried into A's space)</label><select id="selB"></select><div class="mut" id="infoB"></div></div>
-    </div>
-    <div class="row">
-      <button id="btnLoad" type="button">Load both encoders</button>
-      <label for="selDev" class="mut" style="margin:0;font-weight:500">Device: </label><select id="selDev" style="width:auto;display:inline-block"><option value="auto">auto (WebGPU if present, else WASM)</option><option value="wasm">force WASM (CPU)</option></select>
-      <span id="devBadge" class="badge" role="status">device not chosen yet</span>
-    </div>
-    <div id="dlEst" class="mut" aria-live="polite"></div>
-    <div id="devMsg" class="status" role="status" aria-live="polite"></div>
-    <div id="loadBars" class="grid g2"></div>
-    <div id="embedWrap" hidden><div class="status" id="embedMsg" role="status" aria-live="polite"></div><progress id="embedProg" max="1" value="0" aria-label="Embedding progress"></progress></div>
-    <div id="bootErr" class="notice err" role="alert" hidden></div>
-    <p class="mut">The same encoder on both sides is allowed (a sanity check: the rotation then has nothing to fix). Weights download once and are cached, so it works offline afterwards.</p>
-  </div>
-
-  <div id="labBody" hidden>
-    <div class="card" id="demo1" aria-labelledby="h-d1">
-      <h3 id="h-d1">2 · Learn ONE rotation from a few anchor pairs</h3>
-      <p class="mut">The 112 built-in scenes are hand-written, two descriptions each in different words. Or bring your own pairs below.</p>
-      <p>Each <em>anchor pair</em> is two different descriptions of one thing: description 1 goes through encoder A, description 2 through encoder B. The rotation is fitted on the anchors only; the score is measured on <strong>40 held-out scenes</strong> it has never seen. For each held-out scene: is its B-vector (after the map) nearest to <em>its own</em> A-vector among all 40? Chance is <span id="chanceTxt">2.5%</span>.</p>
-      <div class="grid g2">
-        <div>
-          <div class="row"><strong>Anchors used:</strong> <span class="big" id="nAnch">0</span> <span class="mut">of 72 in the pool + <span id="nCustom">0</span> of yours</span></div>
-          <div class="row">
-            <button id="btn1" type="button" class="sec">Add 1 pair</button>
-            <button id="btn8" type="button">Add 8 pairs</button>
-            <button id="btn24" type="button" class="sec">Learn from 24 pairs</button>
-            <button id="btnAll" type="button" class="sec">Use all 72</button>
-            <button id="btnReset" type="button" class="sec">Reset to 0</button>
-          </div>
-          <label for="kRange">Dimensions kept per encoder before rotating (k = <span id="kVal">24</span>)</label>
-          <input id="kRange" type="range" min="4" max="48" step="2" value="24" aria-describedby="kHelp">
-          <div id="kHelp" class="mut">Each encoder's space is first reduced to its k main directions (from its own unlabeled text, no pairs). With fewer anchors than k the rotation covers only the directions the anchors reveal.</div>
-          <details><summary>Show the anchor pairs in use</summary><div id="pairList" class="pairlist" tabindex="0" aria-label="Anchor pairs currently in use"></div></details>
-          <details open><summary>Bring your own pairs</summary>
-            <label for="bulkPairs">One pair per line: description one || description two (6 or more; with 20 or more, 30% are kept aside to score on)</label>
-            <textarea id="bulkPairs" placeholder="invoice overdue by 30 days || payment late by a month&#10;reset my password || I can't log in, forgot credentials"></textarea>
-            <div class="row"><button id="btnBulk" type="button">Add my pairs</button><span id="bulkMsg" class="status" role="status" aria-live="polite"></span></div>
-            <div id="bulkScore" class="status" role="status" aria-live="polite"></div>
-            <label for="cu1">Or add a single pair — description 1 (goes to encoder A)</label><input id="cu1" type="text" placeholder="e.g. A man cooks pasta in a small kitchen." maxlength="300">
-            <label for="cu2">Description 2 — same thing, other words (goes to encoder B)</label><input id="cu2" type="text" placeholder="e.g. Someone boils spaghetti on a tiny stove." maxlength="300">
-            <div class="row"><button id="btnCustom" type="button">Add my pair</button><span id="customMsg" class="status" role="status" aria-live="polite"></span></div>
-          </details>
-        </div>
-        <div>
+<section class="pad" id="lab" aria-labelledby="h-lab">
+  <div class="wrap">
+    <p class="kline reveal">Your run</p>
+    <h2 class="claim reveal" id="h-lab">The live lab. <b>Your text, your tab.</b></h2>
+      <div id="labBody" hidden>
+        <div class="glass" id="demo1" aria-labelledby="h-d1">
+          <h3 id="h-d1">2 · Lab 1 — learn ONE rotation from a few anchor pairs</h3>
+          <p class="mut">The 112 scenes are hand-written by the builder, two descriptions each in different words — a toy stand-in for "two genuine observations", not independent human annotators (see the limits in "The paper" section).</p>
+          <details class="honest"><summary>Read the detail</summary><div class="in"><p>Each <em>anchor pair</em> is two different descriptions of one scene: description 1 goes through encoder A, description 2 through encoder B. The rotation is fitted on the anchors only; the score is measured on <strong>40 held-out scenes</strong> it has never seen. Metric: for each held-out scene, is its B-vector (after the map) nearest to <em>its own</em> A-vector among all 40? Chance is <span id="chanceTxt">2.5%</span>.</p></div></details>
           <div class="grid g2">
-            <div class="kpi before"><div class="lab">Before the rotation</div><div class="big" id="kBefore">–</div><div class="mut">top-1 retrieval, identity map</div></div>
-            <div class="kpi after"><div class="lab">After the rotation</div><div class="big" id="kAfter">–</div><div class="mut">top-1 retrieval, learned rotation</div></div>
+            <div>
+              <div class="row"><strong>Anchors used:</strong> <span class="big" id="nAnch">0</span> <span class="mut">of 72 in the pool + <span id="nCustom">0</span> of yours</span></div>
+              <div class="row">
+                <button id="btn1" type="button" class="sec">Add 1 pair</button>
+                <button id="btn8" type="button">Add 8 pairs</button>
+                <button id="btn24" type="button" class="sec">Learn from 24 pairs</button>
+                <button id="btnAll" type="button" class="sec">Use all 72</button>
+                <button id="btnReset" type="button" class="sec">Reset to 0</button>
+              </div>
+              <label for="kRange">Dimensions kept per encoder before rotating (k = <span id="kVal">24</span>)</label>
+              <input id="kRange" type="range" min="4" max="48" step="2" value="24" aria-describedby="kHelp">
+              <div id="kHelp" class="mut">Each encoder's space is first reduced to its k main directions (from its own unlabeled text, no pairs). With fewer anchors than k the rotation only covers the directions the anchors reveal.</div>
+              <details><summary>Show the anchor pairs in use</summary><div id="pairList" class="pairlist" tabindex="0" aria-label="Anchor pairs currently in use"></div></details>
+              <details open><summary>Add your own anchor pair</summary>
+                <label for="cu1">Description 1 (goes to encoder A)</label><input id="cu1" type="text" placeholder="e.g. A man cooks pasta in a small kitchen." maxlength="300">
+                <label for="cu2">Description 2 — same thing, other words (goes to encoder B)</label><input id="cu2" type="text" placeholder="e.g. Someone boils spaghetti on a tiny stove." maxlength="300">
+                <div class="row"><button id="btnCustom" type="button">Add my pair</button><span id="customMsg" class="status" role="status" aria-live="polite"></span></div>
+              </details>
+            </div>
+            <div>
+              <div class="grid g2">
+                <div class="kpi before"><div class="lab">Before the rotation</div><div class="big" id="kBefore">–</div><div class="mut">top-1 retrieval, identity map</div></div>
+                <div class="kpi after"><div class="lab">After the rotation</div><div class="big" id="kAfter">–</div><div class="mut">top-1 retrieval, learned rotation</div></div>
+              </div>
+              <div class="tablewrap"><table aria-label="Alignment scores before and after the rotation">
+                <thead><tr><th scope="col">Alignment on 40 held-out scenes</th><th class="num" scope="col">Before</th><th class="num" scope="col">After</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Top-1 retrieval</th><td class="num" id="t1b">–</td><td class="num" id="t1a">–</td></tr>
+                  <tr><th scope="row">Top-5 retrieval</th><td class="num" id="t5b">–</td><td class="num" id="t5a">–</td></tr>
+                  <tr><th scope="row">Mean reciprocal rank</th><td class="num" id="mrb">–</td><td class="num" id="mra">–</td></tr>
+                  <tr><th scope="row">Matched − random cosine</th><td class="num" id="mgb">–</td><td class="num" id="mga">–</td></tr>
+                </tbody></table></div>
+              <h4>Controls (so you can tell this is real)</h4>
+              <div class="tablewrap"><table aria-label="Control scores"><tbody>
+                <tr><th scope="row">Same anchors, <strong>pairings shuffled</strong> — top-1 (should stay near chance; with only 40 test scenes a few points above chance is noise)</th><td class="num" id="cShuf">–</td></tr>
+                <tr><th scope="row">Encoder A matching its <em>own</em> two views — top-1 (ceiling for this metric)</th><td class="num" id="cCeil">–</td></tr>
+                <tr><th scope="row">Rotation-free similarity of the two spaces (linear CKA, 0–1)</th><td class="num" id="cCka">–</td></tr>
+                <tr><th scope="row">Rank of the learned rotation · orthogonality error ‖(QᵀQ)² − QᵀQ‖ (0 = exactly orthogonal on its span)</th><td class="num" id="cRank">–</td></tr>
+              </tbody></table></div>
+              <div class="status" id="d1Msg" role="status" aria-live="polite"></div>
+            </div>
           </div>
-          <div class="tablewrap"><table aria-label="Alignment scores before and after the rotation">
-            <thead><tr><th scope="col">Alignment on 40 held-out scenes</th><th class="num" scope="col">Before</th><th class="num" scope="col">After</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">Top-1 retrieval</th><td class="num" id="t1b">–</td><td class="num" id="t1a">–</td></tr>
-              <tr><th scope="row">Top-5 retrieval</th><td class="num" id="t5b">–</td><td class="num" id="t5a">–</td></tr>
-              <tr><th scope="row">Mean reciprocal rank</th><td class="num" id="mrb">–</td><td class="num" id="mra">–</td></tr>
-              <tr><th scope="row">Matched − random cosine</th><td class="num" id="mgb">–</td><td class="num" id="mga">–</td></tr>
-            </tbody></table></div>
-          <h4>Controls</h4>
-          <div class="tablewrap"><table aria-label="Control scores"><tbody>
-            <tr><th scope="row">Same anchors, <strong>pairings shuffled</strong> — top-1 (stays near chance)</th><td class="num" id="cShuf">–</td></tr>
-            <tr><th scope="row">Encoder A matching its <em>own</em> two views — top-1 (ceiling for this metric)</th><td class="num" id="cCeil">–</td></tr>
-            <tr><th scope="row">Rotation-free similarity of the two spaces (linear CKA, 0–1)</th><td class="num" id="cCka">–</td></tr>
-            <tr><th scope="row">Rank of the learned rotation · orthogonality error ‖(QᵀQ)² − QᵀQ‖ (0 = exactly orthogonal on its span)</th><td class="num" id="cRank">–</td></tr>
-          </tbody></table></div>
-          <div class="status" id="d1Msg" role="status" aria-live="polite"></div>
-          <div class="row"><button id="btnExportBridge" type="button">Download my bridge (JSON)</button><label for="bundleFile" class="mut" style="margin:0;font-weight:500">or use a saved bridge:</label><input id="bundleFile" type="file" accept=".json,application/json" style="width:auto"></div>
-          <div id="bridgeMsg" class="status" role="status" aria-live="polite"></div>
+        </div>
+    
+        <div class="glass" id="play" aria-labelledby="h-play">
+          <h3 id="h-play">3 · Search across models, through the rotation</h3>
+          <p>Your text is read by <strong>encoder B</strong>, carried by the rotation into <strong>encoder A's</strong> space, and matched against A's index (the 40 held-out scenes' first descriptions, plus any lines you add). No retraining, no paired fine-tuning — just the rotation from Lab 1.</p>
+          <div class="grid g2">
+            <div>
+              <label for="qIn">Your query (any text)</label>
+              <input id="qIn" type="text" placeholder="e.g. a hungry fox in the snow" maxlength="300" autocomplete="off">
+              <div class="row"><button id="btnQ" type="button">Search</button></div>
+              <label for="qPick">…or pick a held-out description (its true partner is in the index)</label>
+              <select id="qPick"></select>
+              <div class="chips" id="qChips" role="group" aria-label="Example queries"></div>
+              <details><summary>Add your own lines to the index (encoder A reads them)</summary>
+                <label for="idxIn">One item per line</label><textarea id="idxIn" placeholder="A tractor ploughs a field.&#10;Someone repairs a bicycle tyre."></textarea>
+                <div class="row"><button id="btnIdx" type="button" class="sec">Add to index</button><button id="btnIdxClear" type="button" class="sec">Remove my lines</button><span id="idxMsg" class="status" role="status" aria-live="polite"></span></div>
+              </details>
+            </div>
+            <div>
+              <div class="mut">Index size: <span id="idxN">40</span> items (search results are listed below).</div>
+              <div id="qOut" aria-live="polite"><div class="mut">Results appear here.</div></div>
+            </div>
+          </div>
+        </div>
+    
+        <div class="glass" id="demo2" aria-labelledby="h-d2">
+          <h3 id="h-d2">4 · Lab 2 — good views vs bad views</h3>
+          <div class="notice"><strong>What this is:</strong> the <em>direction</em> of the paper's Figure 1 — "good views make alignment more sample-efficient than next-token-style bad views". <strong>In plain words:</strong> a good-view pair is two captions of one scene in different words; a bad-view pair is the start and the end of the same caption (what a next-token model sees), or two scrambled copies of one caption. <strong>What it is not:</strong> the paper's 42× result. In the paper the view type shapes how the encoders are <em>trained</em>; here the encoders are fixed and the view type only shapes the <em>anchor pairs</em> the rotation is learned from. Different mechanism, same question: <em>which pairs teach the rotation fastest?</em></div>
+          <div class="grid g3" id="viewEx"></div>
+          <div class="row">
+            <button id="c1" type="button">Add 1 pair</button><button id="c4" type="button">Add 4 pairs</button><button id="c12" type="button" class="sec">Add 12 pairs</button>
+            <button id="cSweep" type="button" class="sec">Run averaged sweep (12 draws per point)</button><button id="cReset" type="button" class="sec">Reset curve</button>
+            <span class="mut">Pairs on the curve: <strong id="cN">0</strong></span>
+          </div>
+          <div class="legend" id="legend"></div>
+          <div class="chartbox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-labelledby="chartTitle chartDesc" style="width:100%;height:auto"><title id="chartTitle">Top-1 retrieval on 40 held-out scenes against number of anchor pairs, for three kinds of pair</title><desc id="chartDesc">Lines for good views, prefix-continuation pairs and corrupted-copy pairs. Values are in the table below the chart.</desc></svg></div>
+          <div class="row"><label for="thr" style="margin:0">Anchors needed to reach top-1 of</label><select id="thr" style="width:auto"><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4" selected>40%</option><option value="0.5">50%</option></select></div>
+          <div id="reach" class="status" role="status" aria-live="polite"></div>
+          <details><summary>Chart values as a table</summary><div class="tablewrap" id="chartTable"></div></details>
+          <div id="d2Msg" class="status" role="status" aria-live="polite"></div>
+        </div>
+    
+        <div class="glass" id="receiptBox">
+          <h3>5 · Your run receipt</h3>
+          <p class="mut">Everything your device measured, plus the SHA-256 of the exact kernel that ran and the gate record it must match. Paste it to someone to show what you saw.</p>
+          <div class="row"><button id="btnReceipt" type="button">Copy my run receipt</button><span id="receiptMsg" class="status" role="status" aria-live="polite"></span></div>
+          <details><summary>Show receipt</summary><pre id="receiptPre">Load the encoders to begin.</pre></details>
         </div>
       </div>
-    </div>
+  </div>
+</section>
 
-    <div class="card" id="play" aria-labelledby="h-play">
-      <h3 id="h-play">3 · Search across models, through the rotation</h3>
-      <p>Your text is read by <strong>encoder B</strong>, carried by the rotation into <strong>encoder A's</strong> space, and matched against A's index (the 40 held-out scenes' first descriptions, plus any lines you add). No retraining, no paired fine-tuning.</p>
+<section class="pad proof" id="more">
+  <div class="wrap">
+    <h2 class="hl reveal"><span class="a">Don't trust the page.</span><br><span class="b">Open the proof.</span></h2>
+    <div class="links reveal"><a class="plink" href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">The repository</a><a class="plink" href="https://arxiv.org/abs/2610.39302" rel="noopener">The paper</a><a class="plink" href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">Our honest negative</a></div>
+    <details class="honest wide" id="about"><summary>About this page, and the paper behind it</summary><div class="in"><p >Take two small AI text models built by different teams. Show them a handful of examples of the <em>same thing described twice</em>. This page learns <strong>one rotation</strong> that carries the second model's way of seeing into the first model's — with <strong>no retraining and no data leaving this tab</strong> — then lets you search one model's index using the other model's understanding of your own words.</p>
+      <p >It is a hands-on test of the central claim of <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em> by <strong>Randall Balestriero and Yann LeCun</strong> (<a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv 2610.39302</a>, submitted 29 Oct 2026). Every number you see below is either <strong>from your own run, in this tab</strong>, or <strong>cited to the paper</strong> and labelled so. New to the terms? There is a <a href="#glossary">plain-English glossary</a> just before the lab.</p></div></details>
+    <details class="honest wide" id="start"><summary>Start here (about two minutes)</summary><div class="in"><ol class="steps">
+        <li><strong>Pick two different encoders</strong> in the lab below (the defaults are fine) and press <strong>Load both encoders</strong>. They download once (the lab shows the size for your pair before you press the button) and are cached, so the page works offline afterwards. You'll see a progress bar per file and which device runs them (WebGPU graphics chip, or WASM on the CPU).</li>
+        <li><strong>Wait for "Ready".</strong> The page embeds all 112 scenes with both encoders in your tab. Nothing is sent anywhere.</li>
+        <li><strong>Lab 1 — look at "Before".</strong> With zero anchors the two spaces don't line up (retrieval is at chance). Press <strong>Add 8 pairs</strong> a few times, or <strong>Learn from 24 pairs</strong>, and watch <strong>After</strong> climb. The "pairings shuffled" control stays at chance — proof the rotation is real, not an artifact.</li>
+        <li><strong>Try your own words.</strong> Type any sentence (or pick a held-out example). Encoder B reads it, the rotation carries it into encoder A's space, and you see the nearest items in A's index — plus what happens <em>without</em> the rotation. Add your own two-line anchor pair, or your own lines to the index.</li>
+        <li><strong>Lab 2 — good vs bad views.</strong> Press <strong>Add 4 pairs</strong> repeatedly to draw the three curves live, then <strong>Run averaged sweep</strong> for the smoothed version with error bands.</li>
+        <li><strong>Copy your run receipt</strong> (bottom of the lab) to share exactly what your device measured.</li>
+      </ol></div></details>
+    <details class="honest wide" id="glossary"><summary>Words used on this page, in plain English</summary>
+      <dl>
+        <dt>Encoder</dt><dd>A small AI model that turns a sentence into a list of numbers (a "vector") so that similar sentences get similar numbers.</dd>
+        <dt>Rotation</dt><dd>Turning the whole set of vectors around without stretching anything. If two encoders are one rotation apart, one turn lines them up.</dd>
+        <dt>Anchor pair</dt><dd>Two different descriptions of the same thing. The rotation is learned from these.</dd>
+        <dt>Procrustes</dt><dd>The classic maths for "find the rotation that best lines up two sets of points".</dd>
+        <dt>PCA / k axes</dt><dd>Keeping only each space's k strongest directions so the two spaces can be compared and the rotation is well-defined.</dd>
+        <dt>Held-out</dt><dd>Test scenes the rotation never saw. Scores on them are honest; scores on the anchors would not be.</dd>
+        <dt>Top-1 retrieval</dt><dd>For a description in encoder B, is the nearest item in encoder A's index the right one? Chance is 1 in 40.</dd>
+        <dt>MRR</dt><dd>Mean reciprocal rank: 1 if always first, ½ if usually second, and so on.</dd>
+        <dt>CKA</dt><dd>A 0–1 score of how similar two spaces' overall shapes are, which does not change if you rotate one of them.</dd>
+        <dt>Good / bad views</dt><dd>Good views are two genuine observations of one thing (two captions of one scene). Bad views are parts of one document (a sentence start and its continuation) or two distortions of one observation.</dd>
+        <dt>JEPA</dt><dd>Joint-Embedding Predictive Architecture: a way of training a model by predicting one view's representation from another's. The paper's theorem is about these.</dd>
+      </dl>
+    </details>
+    <details class="honest wide" id="split"><summary>What you run here, and what the paper reports</summary><div class="in"><div class="split2">
+        <div class="live">
+          <span class="tagline">WHAT YOU CAN RUN RIGHT HERE</span>
+          <h3>Two live labs, real numbers from your own browser</h3>
+          <ol>
+            <li><strong>Rotation-stitch.</strong> Two separately-trained text encoders are downloaded into this tab. From a few anchor pairs, one orthogonal rotation (Procrustes) is learned. You see retrieval work <em>through</em> the rotation, with an alignment score <strong>before vs after</strong>.</li>
+            <li><strong>Good views vs bad views.</strong> Anchors made of two genuine descriptions of a scene vs anchors made of a prefix and its continuation (and a corrupted-copy control). The curve is drawn live as you add pairs.</li>
+          </ol>
+          <p class="mut"><strong>Runs on:</strong> 112 hand-written scenes (72 anchors, 40 held out) and two small encoders, in seconds on your device. The paper proves the same mechanism from 145,000 captions up to the texts of 940 million web images.</p>
+        </div>
+        <div class="paper">
+          <span class="tagline">WHAT THE PAPER REPORTS AT RESEARCH SCALE</span>
+          <h3>The paper's numbers (cited)</h3>
+          <ul>
+            <li>Good views need <strong>42× fewer training samples</strong> than next-token prediction on the same corpus to reach the same alignment.</li>
+            <li>A <strong>109M-parameter</strong> text JEPA aligns with DINOv2 and CLIP image encoders better than every language model the authors tested, up to <strong>72B</strong> parameters.</li>
+            <li>A <strong>scaling law of alignment</strong> that predicts unseen runs within seed noise (from 145k captions to the texts of 940M web images).</li>
+            <li>One rotation turns separately trained encoders into an image captioner (<strong>CIDEr .838</strong> on COCO); without any pairs, <strong>64%</strong> top-5 on ImageNet-100 against ≤56% for language models up to 8B.</li>
+          </ul>
+          <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>.</p>
+        </div>
+      </div>
+      <div class="notice"><strong>Read this before you read the numbers.</strong> The small encoders offered below are <em>not</em> JEPAs and were not trained under the paper's conditions; several were trained on overlapping web pair data, so some agreement between them is expected for reasons that have nothing to do with the theorem. What this page shows is that <em>separately built encoders really are close to one rotation of each other</em> and that a few honest pairs find that rotation — which is <strong>consistent with</strong> the paper's claim, not a test of its theorem. The paper's guarantee concerns JEPAs trained on good views; we did not train any.</div></div></details>
+    <details class="honest wide" id="how"><summary>How it works (step by step, with a real run)</summary><div class="in"><figure class="card" style="margin:12px 0">
+        <svg viewBox="0 0 900 330" role="img" aria-labelledby="dgT dgD" style="width:100%;height:auto">
+          <title id="dgT">The rotation-stitch pipeline</title><desc id="dgD">Texts go through encoder A and encoder B. Each space is centred and reduced by PCA using its own unlabeled texts. A few anchor pairs give one orthogonal rotation by Procrustes. A query from B is rotated into A's space and matched to A's index.</desc>
+          <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#625e56"/></marker></defs>
+          <g font-size="13" fill="#1c1b19">
+            <rect x="10" y="20" width="150" height="60" rx="8" fill="#e6f4ea" stroke="#17703a"/><text x="85" y="46" text-anchor="middle" font-weight="700">Encoder A</text><text x="85" y="64" text-anchor="middle">trained by team A</text>
+            <rect x="10" y="240" width="150" height="60" rx="8" fill="#eef5fa" stroke="#1f5f8b"/><text x="85" y="266" text-anchor="middle" font-weight="700">Encoder B</text><text x="85" y="284" text-anchor="middle">trained by team B</text>
+            <rect x="210" y="20" width="170" height="60" rx="8" fill="#fff" stroke="#7d786d"/><text x="295" y="46" text-anchor="middle" font-weight="700">A's space</text><text x="295" y="64" text-anchor="middle">centre + k axes (PCA)</text>
+            <rect x="210" y="240" width="170" height="60" rx="8" fill="#fff" stroke="#7d786d"/><text x="295" y="266" text-anchor="middle" font-weight="700">B's space</text><text x="295" y="284" text-anchor="middle">centre + k axes (PCA)</text>
+            <rect x="430" y="130" width="190" height="70" rx="8" fill="#fff4de" stroke="#7a4f00"/><text x="525" y="156" text-anchor="middle" font-weight="700">ONE rotation Q</text><text x="525" y="174" text-anchor="middle">Procrustes (SVD) on</text><text x="525" y="190" text-anchor="middle">a few anchor pairs</text>
+            <rect x="670" y="20" width="220" height="60" rx="8" fill="#fff" stroke="#17703a" stroke-width="2"/><text x="780" y="46" text-anchor="middle" font-weight="700">A's index of items</text><text x="780" y="64" text-anchor="middle">nearest-neighbour search</text>
+            <rect x="670" y="240" width="220" height="60" rx="8" fill="#fff" stroke="#1f5f8b" stroke-width="2"/><text x="780" y="266" text-anchor="middle" font-weight="700">Your query</text><text x="780" y="284" text-anchor="middle">read by encoder B</text>
+            <g stroke="#625e56" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M160,50 H208"/><path d="M160,270 H208"/><path d="M380,50 H668"/><path d="M295,80 V128 H428"/><path d="M295,240 V202 H428"/><path d="M670,270 H640 V196 H622"/><path d="M525,128 V100 H780 V82"/></g>
+            <text x="230" y="115" font-size="11" fill="#625e56">anchor view 1</text><text x="230" y="232" font-size="11" fill="#625e56">anchor view 2</text>
+            <text x="632" y="236" font-size="11" fill="#625e56">query ×Q</text>
+            <text x="450" y="14" font-size="12" fill="#625e56">The two grey-bordered boxes need no pairs — only the rotation does.</text>
+          </g>
+        </svg>
+        <figcaption class="mut">Pipeline. Nothing is retrained; the only thing learned from pairs is Q.</figcaption>
+      </figure>
+      <ol class="steps">
+        <li><strong>Embed.</strong> Each encoder turns each sentence into a vector (a long list of numbers). Two encoders give two unrelated-looking coordinate systems.</li>
+        <li><strong>Centre and keep k axes.</strong> Each space is centred and reduced to its k strongest directions, using only that encoder's own unlabeled sentences. This lets encoders of different widths (384 vs 512) be compared and keeps the next step well-posed.</li>
+        <li><strong>Learn one rotation.</strong> From the anchor pairs, <em>orthogonal Procrustes</em> finds the single rotation Q that best carries B's anchor vectors onto A's: take the SVD of the cross-covariance, Q = U·Vᵀ. A rotation never stretches anything — it can only turn the picture.</li>
+        <li><strong>Use it.</strong> To search A's index with B's reading of a query, rotate the query by Q and take nearest neighbours by cosine.</li>
+        <li><strong>Score it honestly.</strong> On scenes the rotation never saw: does each B-vector land nearest its own A-vector? Compare with the identity map (before), a shuffled-pairs control, and encoder A on its own.</li>
+      </ol>
+      <h3>The idea in two dimensions — run the same kernel yourself</h3>
+      <div class="card">
+        <p>Cloud B is cloud A turned by an angle you choose (plus optional noise). Press <strong>Learn the rotation</strong>: the page's own <code>procrustes</code> kernel recovers the angle from the points alone.</p>
+        <div class="grid g2">
+          <div>
+            <label for="angIn">Turn cloud B by (degrees): <span id="angVal">65</span>°</label><input id="angIn" type="range" min="-180" max="180" value="65">
+            <label for="noiseIn">Noise on B: <span id="noiseVal">0.00</span></label><input id="noiseIn" type="range" min="0" max="0.3" step="0.01" value="0">
+            <div class="row"><button id="btn2d" type="button">Learn the rotation</button><button id="btn2dR" type="button" class="sec">Reset</button></div>
+            <div id="out2d" class="status" role="status" aria-live="polite">Cloud A (green) and cloud B (blue) are not aligned yet.</div>
+          </div>
+          <div class="chartbox"><svg id="svg2d" viewBox="-2 -2 4 4" role="img" aria-label="Two point clouds, A in green and B in blue" style="width:100%;height:auto;max-height:340px"></svg></div>
+        </div>
+      </div>
+      <h3>Traced from a real run</h3>
       <div class="grid g2">
-        <div>
-          <label for="qIn">Your query (any text)</label>
-          <input id="qIn" type="text" placeholder="e.g. a hungry fox in the snow" maxlength="300" autocomplete="off">
-          <div class="row"><button id="btnQ" type="button">Search</button></div>
-          <label for="qPick">…or pick a held-out description (its true partner is in the index)</label>
-          <select id="qPick"></select>
-          <div class="chips" id="qChips" role="group" aria-label="Example queries"></div>
-          <details><summary>Add your own lines to the index (encoder A reads them)</summary>
-            <label for="idxIn">One item per line</label><textarea id="idxIn" placeholder="A tractor ploughs a field.&#10;Someone repairs a bicycle tyre."></textarea>
-            <div class="row"><button id="btnIdx" type="button" class="sec">Add to index</button><button id="btnIdxClear" type="button" class="sec">Remove my lines</button><span id="idxMsg" class="status" role="status" aria-live="polite"></span></div>
-          </details>
-        </div>
-        <div>
-          <div class="mut">Index size: <span id="idxN">40</span> items (results are listed below).</div>
-          <div id="qOut" aria-live="polite"><div class="mut">Results appear here.</div></div>
-        </div>
+        <div class="card"><h4>Your run, live <span class="tagline">YOUR RUN</span></h4><div id="traceLive" class="mut">Load the encoders and add anchors; each step fills in here with your measured values.</div></div>
+        <div class="card"><h4>Recorded reference run <span class="tag note">RECORDED BY THE BUILDER</span></h4><div id="traceRef" class="mut"></div></div>
+      </div></div></details>
+    <details class="honest wide" id="paper"><summary>The paper, in plain words (white paper)</summary><div class="in"><p><strong>Citation.</strong> Randall Balestriero and Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, arXiv:2610.39302, submitted 29 October 2026 (Brown University, NYU, AMI Labs). This page is an independent hands-on companion by AI Native Solutions, built on the paper's published results.</p>
+      <h3>The question</h3>
+      <p>The <em>Platonic Representation Hypothesis</em> (PRH) says that AI models trained on different kinds of data — text, images — drift toward the <em>same</em> internal picture of the world as they get bigger. Without a proof, that is an observation: no guarantee, no recipe.</p>
+      <h3>What the paper claims</h3>
+      <ol>
+        <li><strong>A theorem.</strong> Joint-Embedding Predictive Architectures (JEPAs) trained <em>separately</em> on any number of modalities learn the same representation <strong>up to one rotation</strong>, whenever their positive pairs are two observations of one scene — <em>good views</em> (two photographs, two captions of one scene) — and their misalignment is bounded otherwise.</li>
+        <li><strong>Why language models are slow to align.</strong> Next-token prediction is a JEPA with <em>bad views</em>: parts of a single document (a prefix and its continuation). Bad views align only partly, which explains why language models align with vision only through scale.</li>
+        <li><strong>Validation and efficiency.</strong> From 145k captions to the texts of 940M web images; a scaling law of alignment predicts unseen runs within seed noise; <strong>good views need 42× fewer training samples</strong> than next-token prediction to reach the same alignment; a <strong>109M-parameter</strong> text JEPA beats every language model tested (to 72B) at aligning with DINOv2 and CLIP image encoders.</li>
+        <li><strong>One rotation does work.</strong> Separately trained encoders joined by one rotation become an image captioner (CIDEr .838 on COCO), and even the rotation needs no pairs on the latest pair-free benchmark (64% vs ≤56% top-5 on ImageNet-100 against zero-shot language models up to 8B).</li>
+      </ol>
+      <h3>What this page tests, and what it can't</h3>
+      <div class="tablewrap"><table><thead><tr><th>Paper's claim</th><th>Here</th><th>Status</th></tr></thead><tbody>
+        <tr><td>Separately trained encoders agree up to one rotation</td><td>Lab 1 fits one rotation across two real encoders and measures held-out retrieval, with shuffled and identity controls</td><td><span class="tag pass">RUNS LIVE</span> consistent with the claim; these encoders are not JEPAs</td></tr>
+        <tr><td>Good views align better than bad views</td><td>Lab 2 compares anchor pairs of two genuine descriptions vs prefix→continuation vs a corrupted copy</td><td><span class="tag pass">RUNS LIVE</span> same direction, via anchors rather than training</td></tr>
+        <tr><td>42× fewer samples</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
+        <tr><td>109M text JEPA beats LLMs up to 72B</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
+        <tr><td>Scaling law; captioner; pair-free zero-shot</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
+      </tbody></table></div>
+      <h3>Limits we state ourselves</h3>
+      <ul>
+        <li>Two descriptions per scene written by <em>one</em> builder are not two independent human observers. They play the role of good views here.</li>
+        <li>With 40 test scenes, scores on a single run move in steps of 2.5 points; the averaged sweep exists to smooth that.</li>
+        <li>Text-to-text is the easy case. The paper's headline is text↔image; a CLIP text tower is offered here as encoder, but no image encoder is run.</li>
+        <li>In Lab 2, the corrupted-copy control shares most of its words with the original, so on text-only pairs it can look <em>as good as or better than</em> genuine second descriptions — a lexical shortcut. We report whatever your run shows.</li>
+      </ul></div></details>
+    <details class="honest wide" id="negative"><summary>Our own honest negative (femto-cube, round 7)</summary><div class="in"><div class="verdict red">
+        <p><strong>We tried this mechanism on composing tiny models, and it came back RED.</strong> In <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube</a> round 7 the same three small members were combined by a learned rotation into a shared latent instead of a vote. Result: claim <strong>C1 77.5% against an 85% bar</strong> (245 vs the frontier model's 316 of 400); the rotation-stitch <strong>tied a plain vote of the same members (245 = 245)</strong> and beat the no-rotation baseline by only <strong>+10</strong> (245 vs 235) — a real but small effect.</p>
       </div>
-    </div>
-
-    <div class="card" id="demo2" aria-labelledby="h-d2">
-      <h3 id="h-d2">4 · Which pairs teach the rotation fastest?</h3>
-      <p>The same question as the paper's Figure 1 — good views against bad views — asked of the <em>anchor pairs</em> with the two pretrained encoders held fixed. A good-view pair is two descriptions of one scene; a bad-view pair is a caption's start and its end (what a next-token model sees), or two scrambled copies of one caption. (The JEPA lab above asks it of the <em>training</em> itself.)</p>
-      <div class="grid g3" id="viewEx"></div>
-      <div class="row">
-        <button id="c1" type="button">Add 1 pair</button><button id="c4" type="button">Add 4 pairs</button><button id="c12" type="button" class="sec">Add 12 pairs</button>
-        <button id="cSweep" type="button" class="sec">Run averaged sweep (12 draws per point)</button><button id="cReset" type="button" class="sec">Reset curve</button>
-        <span class="mut">Pairs on the curve: <strong id="cN">0</strong></span>
+      <p><strong>Why we publish it:</strong> that test used four deterministic readings of <em>one</em> string, not independent good views, so it tested the <em>combine</em>, not the <em>theorem</em>. The theorem is about two genuine observations of one scene; round 7 never had those. A diagnostic in the same round did agree with the paper's convergence claim — three same-view seeds' latents aligned almost perfectly up to a rotation — but aligned latents are not complementary latents, and the combine did not beat their vote.</p>
+      <p><strong>What this means for this page:</strong> the rotation <em>does</em> carry meaning between independently built encoders (Lab 1) when the anchors are genuine second observations; it is <em>not</em> a magic way to make tiny models add up to a big one. We would rather you know both. Full numbers: <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">the femto-cube page</a>.</p></div></details>
+    <details class="honest wide" id="blueprint"><summary>Blueprint — how it's built, organ by organ</summary><div class="in"><p class="credits"><strong>Powered by the Konomi architecture, created by Thomas Frumkin.</strong><br><strong>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</strong></p>
+      <div class="tablewrap"><table><thead><tr><th>Organ</th><th>What it does</th><th>Where</th><th>Gated?</th></tr></thead><tbody>
+        <tr><th scope="row">Kernel</th><td>All the math: dot/cosine, symmetric eigensolver, PCA, orthogonal Procrustes (partial isometry when anchors &lt; dimensions), linear CKA, retrieval scoring, views, curve sweeps. Pure functions; never throw on garbage.</td><td><code>src/kernel.mjs</code> — shipped <em>byte-for-byte</em> inside this page and run from those bytes</td><td><span class="tag pass">mutation + fuzz</span></td></tr>
+        <tr><th scope="row">Cost organ</th><td>Cost-case arithmetic for the brochure calculator, from the buyer's own inputs.</td><td><code>src/brochure.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
+        <tr><th scope="row">Scenes</th><td>112 hand-written scenes × two differently-worded descriptions; 72 anchor/unlabeled pool, 40 held-out test.</td><td><code>data/scenes.mjs</code></td><td>tested (shape, split, no duplicates)</td></tr>
+        <tr><th scope="row">Encoders</th><td>Seven small encoders loaded by transformers.js: WebGPU if present, else WASM; weights cached by your browser.</td><td>page script; jsDelivr (library) + Hugging Face (weights)</td><td>live-checked in a real browser</td></tr>
+        <tr><th scope="row">Views</th><td>Good (two descriptions), prefix→continuation, corrupted copy — built from the same scenes.</td><td>kernel (<code>splitView</code>, <code>corruptView</code>)</td><td><span class="tag pass">gated</span></td></tr>
+        <tr><th scope="row">Lab UI</th><td>Loader with per-file progress, anchor controls, scores before/after + controls, cross-model search, live curve, run receipt.</td><td>page script</td><td>UI gate: no dead controls, missing CSS variables or broken links; a11y</td></tr>
+        <tr><th scope="row">Network ledger</th><td>Wraps <code>fetch</code> and lists every host the page contacted and whether any request carried a body.</td><td>page script</td><td>live-checked</td></tr>
+        <tr><th scope="row">PWA shell</th><td>Service worker caches the page, library and wasm after first load, so it works offline.</td><td><code>sw.js</code>, <code>manifest.webmanifest</code></td><td>live-checked</td></tr>
+        <tr><th scope="row">Build fixpoint</th><td><code>index.html</code> is generated; a test rebuilds it and demands byte equality, and checks the embedded kernel equals <code>src/kernel.mjs</code>.</td><td><code>scripts/build.mjs</code>, <code>test/page.test.mjs</code></td><td><span class="tag pass">CI</span></td></tr>
+        <tr><th scope="row">Gate record</th><td>Mutation + fuzz results with SHA-256s of the kernel and its tests; CI refuses a stale record.</td><td><code>out/gate.json</code></td><td><span class="tag pass">CI</span></td></tr>
+      </tbody></table></div></div></details>
+    <details class="honest wide" id="adoption"><summary>Adoption — what it does for a business, and how to roll it out</summary><div class="in"><p>The practical content of the idea: <strong>if two encoders you already own (or license) agree up to a rotation, you can search, route, match and de-duplicate across them with one small learned map instead of rebuilding anything.</strong> Typical situations: you changed embedding vendor and don't want to re-index everything; one team built search on model A and another on model B; a text model must be lined up with a vision model. This page lets your team measure, on your own text, how much of that agreement is really there <em>before</em> anyone writes integration code.</p>
+      <ol class="steps">
+        <li><strong>Week 0 — look (free).</strong> Open this page, pick the two encoders closest to the ones you use, add ten of your own real description pairs with "Add my pair", and read the before/after score. Nothing leaves the machine.</li>
+        <li><strong>Week 1 — measure on your data.</strong> Collect 50–200 genuine pairs (the same item described twice by different people or systems). Use the kernel (MIT) to fit the rotation and score it on a held-out set. This is the go/no-go number: fit on about 70% of the pairs, chosen at random, and report the score only on the other 30%, which the rotation never sees (the lab does exactly this with its 72/40 split). <em>Who:</em> a domain owner supplies and checks the pairs (an afternoon of their time); one engineer runs the kernel; nobody needs GPU access.</li>
+        <li><strong>Week 2–3 — pilot.</strong> Wire the rotation into one search or matching path behind a flag. Compare against your current path on real queries.</li>
+        <li><strong>Month 2 — roll out.</strong> <em>Who:</em> the engineer owns the stored bundle (rotation + each encoder's mean and axes) and the monitoring; the domain owner re-checks a sample of pairs whenever an encoder changes. <em>Monitoring:</em> re-score the held-out pairs and re-run the shuffled-pairs control weekly and on any encoder or data change; a falling held-out score or a shuffled score that stops sitting near chance means re-fit or investigate. <em>Size:</em> at k = 24 and 384-dimensional encoders the whole bundle is about 19,800 numbers (under 100 KB as 32-bit floats); store it next to your other model artifacts, under the same access rules. Store the rotation bundle (the k×k matrix plus each encoder's mean and k axes) with each encoder pair; re-fit when either encoder is upgraded. Keep the shuffled-pairs control in your monitoring: if it stops collapsing to chance, something is leaking.</li>
+      </ol>
+      <h3>Use the kernel in your own code</h3>
+      <pre>import { makeSpace, fitRotation, toA, toBrotated, nearest, alignReport } from "./kernel.mjs";
+    
+    // poolA / poolB: embeddings of YOUR unlabeled texts from encoder A and encoder B (any order, no pairing needed)
+    // anchorsA[i], anchorsB[i]: embeddings of two genuine descriptions of the same item i
+    const space = makeSpace({ poolA, poolB, k: 24 });
+    const model = fitRotation(space, anchorsA, anchorsB);          // ONE orthogonal map (the artifact to store)
+    const report = alignReport(model, heldOutA, heldOutB);         // before / after on items the map never saw
+    
+    const q = toBrotated(model, [embeddingFromB(userText)])[0];   // carry B's reading into A's space
+    const hits = nearest(q, toA(model, indexVectorsFromA), 5);    // search A's index with it</pre></div></details>
+    <details class="honest wide" id="brochure"><summary>Brochure — for the buyer</summary><div class="in"><h3>What it does</h3>
+      <p>Fuses two separately-trained encoders with <strong>one rotation</strong>: no retraining, no GPU farm, no paired-data licensing programme. Runs <strong>entirely client-side</strong> — in the user's browser — so the text you test with never leaves the device.</p>
+      <h3>The benefit for each role</h3>
+      <div class="grid g3">
+        <div class="card"><h4>CEO</h4><p>Switch or combine AI vendors without a re-platforming programme; keep optionality. A test you can run in an afternoon, with a go/no-go number, before any spend.</p></div>
+        <div class="card"><h4>CFO</h4><p>Replaces a recurring retraining and data-licensing line with a one-off labelling task of tens to hundreds of pairs (use the <a href="#cost">calculator</a> with your own figures). Marginal compute is the user's device.</p></div>
+        <div class="card"><h4>COO</h4><p>A step in a runbook, not a project: collect pairs, fit, score, flag. Re-fit when a model is upgraded; the shuffled-pairs control is a ready-made monitor.</p></div>
+        <div class="card"><h4>CTO</h4><p>A small, readable, MIT-licensed kernel with a mutation-gated test suite; the whole artifact is one small bundle: the k×k rotation plus each encoder's mean and k axes (k×d). No new serving infrastructure — applying it is a subtraction and two small matrix multiplies.</p></div>
+        <div class="card"><h4>CISO / DPO</h4><p>Evaluation happens on the endpoint; the page makes no request carrying your text and shows a live ledger of what it contacted (below). No account, no cookie, no analytics. See the security answers.</p></div>
+        <div class="card"><h4>Data &amp; search teams</h4><p>Bridge indexes built on different encoders; test an upgrade path on your own data in minutes; see exactly where it fails — the before/after and the controls say so.</p></div>
       </div>
-      <div class="legend" id="legend"></div>
-      <div class="chartbox"><svg id="chart" viewBox="0 0 760 330" role="img" aria-labelledby="chartTitle chartDesc" style="width:100%;height:auto"><title id="chartTitle">Top-1 retrieval on 40 held-out scenes against number of anchor pairs, for three kinds of pair</title><desc id="chartDesc">Lines for good views, prefix-continuation pairs and two-corruptions pairs. Values are in the table below the chart.</desc></svg></div>
-      <div class="row"><label for="thr" style="margin:0">Anchors needed to reach top-1 of</label><select id="thr" style="width:auto"><option value="0.2">20%</option><option value="0.3">30%</option><option value="0.4" selected>40%</option><option value="0.5">50%</option></select></div>
-      <div id="reach" class="status" role="status" aria-live="polite"></div>
-      <details><summary>Chart values as a table</summary><div class="tablewrap" id="chartTable"></div></details>
-      <div id="d2Msg" class="status" role="status" aria-live="polite"></div>
-    </div>
-
-    <div class="card" id="receiptBox">
-      <h3>5 · Your run receipt</h3>
-      <p class="mut">Everything your device measured in this tool, plus the SHA-256 of the exact kernel that ran and the gate record it matches.</p>
-      <div class="row"><button id="btnReceipt" type="button">Copy my run receipt</button><span id="receiptMsg" class="status" role="status" aria-live="polite"></span></div>
-      <details><summary>Show receipt</summary><pre id="receiptPre">Load the encoders to begin.</pre></details>
-    </div>
-  </div>
-</section>
-
-<section id="how" aria-labelledby="h-how">
-  <h2 id="h-how">How it works</h2>
-  <h3>Training: two encoders that never meet</h3>
-  <figure class="card" style="margin:12px 0">
-    <svg viewBox="0 0 900 300" role="img" aria-labelledby="tdT tdD" style="width:100%;height:auto">
-      <title id="tdT">Two JEPAs trained separately on one world</title><desc id="tdD">One world of scenes is rendered as pictures and as captions. An image encoder is trained on two pictures of the same scene; a text encoder on two captions of the same scene. Each is pulled by invariance to the mean of its views and spread out by SIGReg. Afterwards one rotation joins them.</desc>
-      <defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#625e56"/></marker></defs>
-      <g font-size="13" fill="#1c1b19">
-        <rect x="350" y="10" width="200" height="56" rx="8" fill="#fff4de" stroke="#7a4f00"/><text x="450" y="34" text-anchor="middle" font-weight="700">The world z</text><text x="450" y="52" text-anchor="middle">1,800 scenes of two objects</text>
-        <rect x="20" y="110" width="200" height="56" rx="8" fill="#e6f4ea" stroke="#17703a"/><text x="120" y="134" text-anchor="middle" font-weight="700">two pictures of z</text><text x="120" y="152" text-anchor="middle">own camera, hue, noise</text>
-        <rect x="680" y="110" width="200" height="56" rx="8" fill="#eef5fa" stroke="#1f5f8b"/><text x="780" y="134" text-anchor="middle" font-weight="700">two captions of z</text><text x="780" y="152" text-anchor="middle">own words, order, filler</text>
-        <rect x="20" y="210" width="200" height="60" rx="8" fill="#fff" stroke="#17703a" stroke-width="2"/><text x="120" y="234" text-anchor="middle" font-weight="700">image JEPA</text><text x="120" y="252" text-anchor="middle">invariance + SIGReg</text>
-        <rect x="680" y="210" width="200" height="60" rx="8" fill="#fff" stroke="#1f5f8b" stroke-width="2"/><text x="780" y="234" text-anchor="middle" font-weight="700">text JEPA</text><text x="780" y="252" text-anchor="middle">invariance + SIGReg</text>
-        <rect x="350" y="210" width="200" height="60" rx="8" fill="#fff4de" stroke="#7a4f00"/><text x="450" y="234" text-anchor="middle" font-weight="700">ONE rotation Q</text><text x="450" y="252" text-anchor="middle">Procrustes on a few pairs</text>
-        <g stroke="#625e56" stroke-width="2" fill="none" marker-end="url(#ar2)"><path d="M400,66 L130,108"/><path d="M500,66 L770,108"/><path d="M120,166 V208"/><path d="M780,166 V208"/><path d="M222,240 H348"/><path d="M678,240 H552"/></g>
-        <text x="450" y="292" text-anchor="middle" font-size="11" fill="#625e56">no encoder ever sees the other modality</text>
-      </g>
-    </svg>
-    <figcaption class="mut">Each encoder minimises LeJEPA: (1−λ)·invariance of its view-embeddings to their mean + λ·SIGReg, λ = 0.02. Alignment is measured afterwards.</figcaption>
-  </figure>
-  <ol class="steps">
-    <li><strong>Render.</strong> A scene is drawn as a 16×16 picture and written as a caption, each with nuisance of its own. A <em>good view</em> pair is two renderings of one scene; a <em>bad view</em> pair corrupts one rendering twice (two maskings of one caption); next-token style uses a caption's prefix and its continuation.</li>
-    <li><strong>Embed.</strong> A small network (embedding table or pixels → two ReLU layers → projector) maps each view to a 32-number embedding.</li>
-    <li><strong>LeJEPA loss.</strong> Pull each item's views toward their mean; SIGReg tests random 1-D slices of the batch's embeddings against a Gaussian (the Epps–Pulley characteristic-function test) and pushes them toward it, which stops collapse. The gradients are analytic and checked against finite differences by the test suite.</li>
-    <li><strong>Next-token baseline.</strong> A causal model of the same shape with a tied softmax head: the paper shows this is a JEPA whose positives are a prefix and its continuation and whose anti-collapse term is the log-partition.</li>
-    <li><strong>Measure.</strong> Mutual 10-NN between the two encoders' features on held-out scenes (fits nothing); then ONE rotation fitted on validation pairs and scored on test pairs: R@1 and the residual.</li>
-  </ol>
-  <h3>Bridging: pretrained encoders and one rotation</h3>
-  <figure class="card" style="margin:12px 0">
-    <svg viewBox="0 0 900 330" role="img" aria-labelledby="dgT dgD" style="width:100%;height:auto">
-      <title id="dgT">The rotation-stitch pipeline</title><desc id="dgD">Texts go through encoder A and encoder B. Each space is centred and reduced by PCA using its own unlabeled texts. A few anchor pairs give one orthogonal rotation by Procrustes. A query from B is rotated into A's space and matched to A's index.</desc>
-      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#625e56"/></marker></defs>
-      <g font-size="13" fill="#1c1b19">
-        <rect x="10" y="20" width="150" height="60" rx="8" fill="#e6f4ea" stroke="#17703a"/><text x="85" y="46" text-anchor="middle" font-weight="700">Encoder A</text><text x="85" y="64" text-anchor="middle">trained by team A</text>
-        <rect x="10" y="240" width="150" height="60" rx="8" fill="#eef5fa" stroke="#1f5f8b"/><text x="85" y="266" text-anchor="middle" font-weight="700">Encoder B</text><text x="85" y="284" text-anchor="middle">trained by team B</text>
-        <rect x="210" y="20" width="170" height="60" rx="8" fill="#fff" stroke="#7d786d"/><text x="295" y="46" text-anchor="middle" font-weight="700">A's space</text><text x="295" y="64" text-anchor="middle">centre + k axes (PCA)</text>
-        <rect x="210" y="240" width="170" height="60" rx="8" fill="#fff" stroke="#7d786d"/><text x="295" y="266" text-anchor="middle" font-weight="700">B's space</text><text x="295" y="284" text-anchor="middle">centre + k axes (PCA)</text>
-        <rect x="430" y="130" width="190" height="70" rx="8" fill="#fff4de" stroke="#7a4f00"/><text x="525" y="156" text-anchor="middle" font-weight="700">ONE rotation Q</text><text x="525" y="174" text-anchor="middle">Procrustes (SVD) on</text><text x="525" y="190" text-anchor="middle">a few anchor pairs</text>
-        <rect x="670" y="20" width="220" height="60" rx="8" fill="#fff" stroke="#17703a" stroke-width="2"/><text x="780" y="46" text-anchor="middle" font-weight="700">A's index of items</text><text x="780" y="64" text-anchor="middle">nearest-neighbour search</text>
-        <rect x="670" y="240" width="220" height="60" rx="8" fill="#fff" stroke="#1f5f8b" stroke-width="2"/><text x="780" y="266" text-anchor="middle" font-weight="700">Your query</text><text x="780" y="284" text-anchor="middle">read by encoder B</text>
-        <g stroke="#625e56" stroke-width="2" fill="none" marker-end="url(#ar)"><path d="M160,50 H208"/><path d="M160,270 H208"/><path d="M380,50 H668"/><path d="M295,80 V128 H428"/><path d="M295,240 V202 H428"/><path d="M670,270 H640 V196 H622"/><path d="M525,128 V100 H780 V82"/></g>
-        <text x="230" y="115" font-size="11" fill="#625e56">anchor view 1</text><text x="230" y="232" font-size="11" fill="#625e56">anchor view 2</text>
-        <text x="632" y="236" font-size="11" fill="#625e56">query ×Q</text>
-      </g>
-    </svg>
-    <figcaption class="mut">Only the rotation Q uses pairs.</figcaption>
-  </figure>
-  <h3>The idea in two dimensions — run the same kernel yourself</h3>
-  <div class="card">
-    <p>Cloud B is cloud A turned by an angle you choose (plus optional noise). Press <strong>Learn the rotation</strong>: the page's own <code>procrustes</code> kernel recovers the angle from the points alone.</p>
-    <div class="grid g2">
-      <div>
-        <label for="angIn">Turn cloud B by (degrees): <span id="angVal">65</span>°</label><input id="angIn" type="range" min="-180" max="180" value="65">
-        <label for="noiseIn">Noise on B: <span id="noiseVal">0.00</span></label><input id="noiseIn" type="range" min="0" max="0.3" step="0.01" value="0">
-        <div class="row"><button id="btn2d" type="button">Learn the rotation</button><button id="btn2dR" type="button" class="sec">Reset</button></div>
-        <div id="out2d" class="status" role="status" aria-live="polite">Cloud A (green) and cloud B (blue) are not aligned yet.</div>
+      <h3>Comparison with what you pay now</h3>
+      <div class="tablewrap"><table><thead><tr><th>Way to get two encoders to interoperate</th><th>Main cost drivers</th><th>Data leaves your estate?</th><th>Time to a first answer</th></tr></thead><tbody>
+        <tr><th scope="row">Retrain / fine-tune a joint model</th><td>Paired corpus (licensing or labelling), GPU hours per retrain, repeated on every model change, specialist time</td><td>Often (cloud GPUs, data vendors)</td><td>Weeks</td></tr>
+        <tr><th scope="row">Hosted per-seat product or embedding API</th><td>Seats × price × months; per-call fees; re-index on vendor change</td><td>Yes — your text goes to the vendor</td><td>Days (plus procurement)</td></tr>
+        <tr><th scope="row"><strong>One rotation (this)</strong></th><td>A few dozen to a few hundred labelled pairs, once; one small bundle to store (a k×k rotation plus each encoder's mean and k axes)</td><td><strong>No</strong> — runs in the browser / on your own machines</td><td>Minutes to test, days to pilot</td></tr>
+      </tbody></table></div>
+      <p class="mut">Prices are deliberately not printed: they are yours. The <a href="#cost">calculator</a> works from your own rates and labels any example values as illustrative.</p>
+      <h3>Security, compliance and data protection — straight answers</h3>
+      <details open><summary>Where does my text go?</summary><p>Nowhere. Embedding runs in your tab, and after the encoders are cached the page works offline. The only network traffic is this page's files, the library from jsDelivr and the encoder weights from Hugging Face — downloads of public files. The ledger below lists every host the page contacted and whether any request carried a body; you can also confirm in your browser's developer tools (Network tab). The run receipt you can copy from the lab includes this ledger, so you can keep it as a record.</p><div id="ledger" class="card mono" aria-live="polite">Ledger starts when the page loads.</div></details>
+      <details><summary>What does it store on my device?</summary><p>Only files, in your browser's own cache storage: this page, the library and the encoder weights (so it works offline). No cookies, no accounts, no analytics. Your typed text and anchor pairs live in the tab's memory only and are gone when you close it. To remove everything: clear this site's data in your browser settings.</p></details>
+      <details><summary>Is personal data processed? Do I need a DPA?</summary><p>For use of this page: no personal data is transmitted to us or to anyone, so there is no processor relationship for the test. If you type personal data into your own browser it stays in that tab's memory and is gone when you close it. Anything built on the kernel inside your estate is your own processing under your own governance.</p></details>
+      <details><summary>Third-party components and licences</summary><p>transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (MIT) run the models; each encoder keeps its own licence on its model card (the lab selector shows the maker). The kernel and page are MIT. We pin the library version but have <em>not</em> audited these third-party components; for regulated use, vet and mirror them under your own supply-chain policy.</p></details>
+      <details><summary>Supply-chain and integrity</summary><p>The kernel is shipped as readable source inside the page; the page shows its SHA-256 and compares it with a mutation-gate record. To check it yourself: hash <code>src/kernel.mjs</code> (it must equal the hash shown under "Gate and receipt"), and run <code>node --test test/*.test.mjs</code>; CI fails if the gate record is older than the code, and re-running the gate itself (<code>node scripts/gate.mjs</code>) needs the estate's witness module. The library version is pinned. For regulated use, vendor the library and weights onto your own origin (the loader URLs are constants at the top of the script).</p></details>
+      <details><summary>Certifications</summary><p>Everything runs in your browser and no data leaves the tab, so there is no hosted system holding your data.</p></details>
+      <h3>Deployment and roll-out</h3>
+      <p>Zero-install: a link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code> to any static host (GitHub Pages, an intranet). Air-gapped: mirror the pinned library build (transformers.js 4.3.2, <code>dist/transformers.min.js</code> and the ONNX Runtime wasm it fetches) and the encoder files onto your own origin, then set <code>window.STITCH_TF_URL</code> (library) and <code>window.STITCH_MODEL_HOST</code> (model files) before the page script runs, or edit the constants at the top of it. Prerequisites: any static web server, HTTPS or localhost (service workers and WebGPU require it). Production use of the idea: ship the kernel (one file) next to your own encoders.</p>
+      <h3>Support and ownership</h3>
+      <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your pairs, your rotation bundle and anything you build on the kernel. Support for production roll-outs comes from AI Native Solutions, on terms agreed with you.</p>
+      <h3>Risks, answered straight</h3>
+      <ul>
+        <li><strong>"Does it work on my data?"</strong> Only your pairs can say. That is why the go/no-go test is week 1 of the roll-out.</li>
+        <li><strong>"Does the paper's 42× apply to me?"</strong> The 42× concerns <em>training</em> JEPAs at research scale; this page applies a <em>rotation</em> to existing encoders.</li>
+        <li><strong>"Won't tiny models just add up to a big one?"</strong> No — our own femto-cube test says exactly that (above, in red).</li>
+        <li><strong>"Are 112 scenes enough?"</strong> They prove the mechanism and the controls; your own pairs measure your accuracy.</li>
+        <li><strong>"What if the two encoders really disagree?"</strong> Then the before/after gap is small, the controls show it, and you have saved the integration cost.</li>
+        <li><strong>Model licences.</strong> Check each encoder's model card for your use.</li>
+      </ul>
+      <h3>The case for the board</h3>
+      <p>A published theorem (Balestriero &amp; LeCun, 2026) says separately trained encoders can be one rotation apart; a small, gated, open kernel lets your own team test that on your own data this week, at the cost of a few dozen labelled pairs and no data leaving the building. If the number is good, a recurring retraining and licensing line is replaced by a small stored bundle of matrices. If it is bad, you learn that cheaply — and the page, by carrying its own failed experiment, shows you what a supplier who reports negatives looks like.</p></div></details>
+    <details class="honest wide" id="cost"><summary>Cost calculator — your figures, computed by the gated kernel</summary><div class="in"><div class="notice">Nothing here is a market price. Enter your own numbers; the arithmetic is <code>costCase()</code> in <code>src/brochure.mjs</code> (<em>mutation-gated</em>: each arithmetic operator was deliberately broken, one at a time, and the tests had to notice). <strong>Worked example</strong> fills <em>illustrative</em> values and is labelled as such.</div>
+      <p class="mut"><strong>One measured reference point, not a market price:</strong> our own femto-cube round 1 trained its GPU teachers for about 30 cents of rented GPU in total (<a href="https://github.com/sjgant80-hub/femto-cube/blob/main/rounds/r1/RESULT.md" rel="noopener">femto-cube rounds/r1/RESULT.md</a>). That is the scale for very small models; your figures scale with model size and with how often you retrain, so enter your own below.</p>
+      <div class="grid g3" id="costForm">
+        <div><label for="cPairs">Paired examples you'd otherwise license/label</label><input id="cPairs" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cPer">Cost per labelled pair (£)</label><input id="cPer" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cRetr">Retrains per year</label><input id="cRetr" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cHrs">GPU hours per retrain</label><input id="cHrs" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cRate">GPU £ per hour</label><input id="cRate" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cSeats">Seats on a hosted product</label><input id="cSeats" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cSeatP">Hosted price per seat per month (£)</label><input id="cSeatP" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cAnch">Anchor pairs you'd label for the stitch</label><input id="cAnch" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cAnchP">Cost per anchor pair (£) — genuine second descriptions cost more than bulk pairs</label><input id="cAnchP" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cSup">Support/engineering for the stitch, £ per year</label><input id="cSup" type="number" min="0" step="any" inputmode="decimal"></div>
+        <div><label for="cYears">Years</label><input id="cYears" type="number" min="1" step="1" inputmode="numeric" value="3"></div>
       </div>
-      <div class="chartbox"><svg id="svg2d" viewBox="-2 -2 4 4" role="img" aria-label="Two point clouds, A in green and B in blue" style="width:100%;height:auto;max-height:340px"></svg></div>
-    </div>
+      <div class="row"><button id="btnEx" type="button" class="sec">Load the worked example (illustrative)</button><button id="btnCostClear" type="button" class="sec">Clear</button></div>
+      <div id="costOut" class="card" aria-live="polite"><p class="mut">Enter figures to compare. Empty fields count as zero.</p></div></div></details>
+    <details class="honest wide" id="walk"><summary>Simulated prospective-client walkthrough</summary><div class="in"><p class="mut">Buyer personas opened the live page cold, clicked every control, read every explainer and number, and reported gaps. This section records what they found and what was changed before release. It is a simulation by the builder (personas played by a local model plus a scripted click-through in a real browser), not a record of real customers.</p>
+      <div id="walkBody">{{WALK}}</div></div></details>
+    <details class="honest wide" id="trust"><summary>Gate and receipt — why you can trust the code that ran</summary><div class="in"><p>The math you just used is <code>src/kernel.mjs</code>, loaded by this page from the exact bytes shown below. The <strong>witness mutation gate</strong> flipped each operator in that file one at a time (<span id="gMut">{{GATE_KILLED}} of {{GATE_TOTAL}}</span> mutants) and re-ran the tests: every flip made a test fail (<span id="gSurv">{{GATE_SURV}}</span> survivors, <span id="gIgn">{{GATE_IGN}}</span> reviewed-equivalent), and a hostile-input battery was thrown at every exported function (<span id="gFuzz">{{GATE_FUZZ}}</span> functions, none throws). Re-run it any time; it is the same tool as CI.</p>
+      <div class="card mono" id="hashBox" aria-live="polite">Computing kernel hash…</div>
+      <details><summary>Show the kernel source that this page executes</summary><pre id="kernelPre"></pre></details></div></details>
   </div>
-  <h3>Traced from a real run</h3>
-  <div class="grid g2">
-    <div class="card"><h4>Your bridge run, live <span class="tagline">YOUR RUN</span></h4><div id="traceLive" class="mut">Load the encoders and add anchors; each step fills in here with your measured values.</div></div>
-    <div class="card"><h4>Recorded reference run <span class="tag note">RECORDED BY THE BUILDER</span></h4><div id="traceRef" class="mut"></div></div>
-  </div>
 </section>
-
-<section id="paper" aria-labelledby="h-paper">
-  <h2 id="h-paper">The paper, in plain words</h2>
-  <p><strong>Citation.</strong> Randall Balestriero and Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, arXiv:2610.39302, submitted 29 October 2026 (Brown University, NYU, AMI Labs). This page is an independent hands-on companion by AI Native Solutions; the paper's research-scale results are cited, not reproduced.</p>
-  <h3>The question</h3>
-  <p>The <em>Platonic Representation Hypothesis</em> (PRH) says that AI models trained on different kinds of data — text, images — drift toward the <em>same</em> internal picture of the world as they get bigger. Without a proof it is an observation, not a theorem.</p>
-  <h3>What the paper claims</h3>
-  <ol>
-    <li><strong>A theorem (Section 2.1).</strong> JEPAs trained <em>separately</em> on any number of modalities learn the same representation <strong>up to one rotation</strong>, whenever their positive pairs are two observations of one scene — <em>good views</em> — and their misalignment is bounded by the mismatch of their positives otherwise (Theorem 2). The proof is for whitened JEPAs under a spectral gap (Proposition 1); the objective is a prediction term plus an anti-collapse term, with the predictor the identity.</li>
-    <li><strong>Why language models align slowly (Sections 2.3–2.4).</strong> Corruptions of one observation, and next-token prediction (whose positives are a prefix and its continuation and whose anti-collapse term is the softmax log-partition), keep the observation's nuisance: the encoder spends embedding directions on it, and no rotation can align them (Theorem 3, Proposition 3).</li>
-    <li><strong>Evidence at scale (Sections 3–4).</strong> Good views align best in the comparisons run; they need 42× fewer samples than next-token on the same corpus; a 109M-parameter text JEPA beats language models to 72B; alignment follows a scaling law.</li>
-    <li><strong>One rotation does work (Section 5).</strong> A captioner from frozen encoders joined by one rotation (CIDEr .838 on COCO); a pair-free rotation that beats language models to 8B on zero-shot classification.</li>
-  </ol>
-  <h3>What this page implements</h3>
-  <div class="tablewrap"><table><thead><tr><th>Paper</th><th>Here</th></tr></thead><tbody>
-    <tr><td>Objective of the experiments (Section 3 “Setup”): LeJEPA — invariance to the mean of the views + SIGReg, λ = 0.02, projector, AdamW</td><td><code>src/jepa.mjs</code> (<code>lejepa</code>, <code>sigreg</code>, <code>invariance</code>; analytic gradients, finite-difference checked) and <code>src/nn.mjs</code> (AdamW, projector). SIGReg is the Epps–Pulley test on random unit slices with a Gaussian window.</td></tr>
-    <tr><td>Good-view JEPA: positives are different captions of one scene. Bad-view JEPA: two maskings of one caption. Next-token: the same encoder made causal with a tied softmax head</td><td><code>src/train.mjs</code>: <code>textBatch('good' | 'bad' | 'prefix')</code>, <code>ntBatch</code> with the tied head (<code>softmaxCE</code>). The prefix→continuation JEPA is next-token's positives with the JEPA loss.</td></tr>
-    <tr><td>Metrics (Section 3 “Metrics”): mutual 10-NN, one orthogonal map fitted on validation pairs, R@1/R@5 on test pairs; residual of Theorem 3's scale</td><td><code>src/align.mjs</code>: <code>mutualKNN</code>, <code>rotationReport</code> (whitening + Procrustes + residual E‖Qa−b‖²/2k)</td></tr>
-    <tr><td>Section 5.1: a captioner from one rotation; Section 5.2: alignment without any pair</td><td><code>retrievalCaptioner</code> (image → nearest caption through one rotation) and <code>pairFreeRotation</code> (a compact geometric stand-in for the cited pair-free methods)</td></tr>
-    <tr><td>Proposition 2: k pairs identify the rotation</td><td><code>pairCurve</code>: R@1 against the number of pairs used</td></tr>
-  </tbody></table></div>
-  <h3>What was shrunk, and why</h3>
-  <ul>
-    <li><strong>Networks:</strong> two-layer MLPs on pixels or token embeddings (feature 64, embedding 32), not a ViT-S or a 12-layer BERT — they must train in minutes in a browser tab.</li>
-    <li><strong>World:</strong> 1,800 procedural scenes, not Flickr30k or web data — it must run offline with no licensing.</li>
-    <li><strong>Views:</strong> V = 2 per item (the paper uses 2 global + 6 local image crops and 8 text views); no batch-norm in the projector; 3,000 steps.</li>
-    <li><strong>Pair-free rotation:</strong> a compact geometric method, not the cited Wasserstein-Procrustes pipeline; no generative caption decoder — the captioner retrieves the nearest caption (the paper's own baseline for it).</li>
-    <li><strong>Image side:</strong> the paper notes good image views need several observations per scene; the world provides them (two renders of one scene).</li>
-  </ul>
-  <p>Beyond that: two descriptions per scene written by one builder are not two human annotators; the pretrained encoders in the bridge builder were not trained as JEPAs, so they illustrate the rotation, not the theorem.</p>
-</section>
-
-<section id="critique" aria-labelledby="h-crit">
-  <h2 id="h-crit">The critique — and which of our measurements bear on it</h2>
-  <p><strong>The paper:</strong> Xin Li, <em>Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous: A Correction and a Gauge Ledger</em>, <a href="https://arxiv.org/abs/2611.16182" rel="noopener">arXiv 2611.16182</a> (12 Nov 2026; the note says an AI writing assistant was used in preparing it). It comments on version 1 of Balestriero &amp; LeCun.</p>
-  <h3>Its argument, fairly</h3>
-  <ol>
-    <li><strong>The idealised model degenerates.</strong> In the theorem's model every observation determines the world state, so a same-state positive pair has z = z′ and the induced pair kernel is the identity. Under the hard-whitening population objective every centred, whitened function of the state is then a global minimiser — a manifold of dimension k(|Z|−1)−k(k+1)/2, against a rotation orbit of dimension k(k−1)/2. For |Z| = 60, k = 8: 436 against 28.</li>
-    <li><strong>Two minimisers can be orthogonal.</strong> When |Z|−1 ≥ 2k, two global minimisers can have best-rotation squared residual 2k, the maximum. So “unique up to rotation” has no content for 1 ≤ k &lt; |Z|−1 in that limit.</li>
-    <li><strong>The experiments leave the premise.</strong> A caption sees only part of an image (the rendering is not injective), and the paper itself says no experiment meets its hypotheses exactly. A number computed through a fitted rotation certifies an aligning rotation, not the uniqueness assumption.</li>
-    <li><strong>What survives:</strong> a gap-free lower bound — residual ≥ 2k(1 − min ρ), ρ the scene-explained fraction — which bounds alignment error but cannot certify good-view alignment. The note concedes that the ordering <em>good views &gt; bad views or next-token</em> “remains evidence that positive-pair quality affects alignment”, and marks two of the paper's fits (the Figure 11 exponent, the single-checkpoint 42× comparison) as data-limited rather than erroneous.</li>
-    <li><strong>What identifiability needs:</strong> pairs of effective rank k fix the continuous relative gauge (a global rotation remains); a permutation gauge needs component semantics or anchors. The note's proposal: state PRH as orbit alignment with an explicit gauge source.</li>
-  </ol>
-  <h3>Where our measurements bear on it</h3>
-  <ul>
-    <li><strong>Outside both idealisations.</strong> Our encoders are nonlinear networks trained by SGD with a <em>soft</em> regulariser (SIGReg), in a world where each scene has many renderings with their own nuisance. That is neither the theorem's population optimum nor the critique's degenerate limit. Our data speaks to what happens in practice; it settles neither the population-level proof nor the population-level counterexample.</li>
-    <li><strong>Fit-free agreement.</strong> Mutual 10-NN fits no rotation, so it is not exposed to the “fitted rotation certifies only a rotation” point. The sealed run reports it for every regime.</li>
-    <li><strong>The orbit-level failure, tested directly.</strong> If minimisers were free to be orthogonal, two independently trained encoders of the same regime and modality would show residuals near 1 after their best rotation. The sealed run measures this seed-to-seed, for every regime, next to the cross-modal residual.</li>
-    <li><strong>The pair-count claim.</strong> “k pairs fix the continuous gauge; fewer leave it free” is testable: the pairs-needed curve shows R@1 against the number of pairs fitted, with its knee near the whitened dimension.</li>
-    <li><strong>The ordering.</strong> Good views against bad views and next-token, with identical data and architecture, is exactly the controlled comparison the note calls evidence about positive-pair quality. We report it with the untrained baseline alongside, so you can see how much each regime lifts alignment above random weights.</li>
-    <li><strong>The 42× figure.</strong> The note flags the paper's single-checkpoint comparison as confounded by repeated data and sample definitions. Our toy-scale ratio is computed over a full curve of checkpoints, and under two definitions of “sample” (training items, and captions read).</li>
-  </ul>
-  <div id="critiqueData" aria-live="polite"></div>
-</section>
-
-<section id="negative" aria-labelledby="h-neg">
-  <h2 id="h-neg">Our own earlier negative (femto-cube, round 7)</h2>
-  <div class="verdict red">
-    <p>We tried the rotation on composing tiny models in <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube</a> round 7: the same three small members combined by a learned rotation into a shared latent instead of a vote. Result: claim <strong>C1 77.5% against an 85% bar</strong> (245 vs the frontier model's 316 of 400); the stitch <strong>tied a plain vote of the same members (245 = 245)</strong> and beat the no-rotation baseline by only <strong>+10</strong> (245 vs 235).</p>
-  </div>
-  <p>That test used four deterministic readings of <em>one</em> string, not independent good views: it tested the combine, not the theorem. This page's JEPA lab is the test it was missing — encoders trained from scratch on genuine good views of a world — and the rotation here carries meaning between independently trained encoders. It is not a way to make tiny models add up to a big one.</p>
-</section>
-
-<section id="blueprint" aria-labelledby="h-bp">
-  <h2 id="h-bp">Blueprint — how it's built, organ by organ</h2>
-  <div class="tablewrap"><table><thead><tr><th>Organ</th><th>What it does</th><th>Where</th><th>Gated</th></tr></thead><tbody>
-    <tr><th scope="row">World</th><td>1,800 scenes; renders each as a 16×16 image and as a caption with its own nuisance; masked-span and prefix views; tokenizer for your own text.</td><td><code>src/world.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Net engine</th><td>Linear/MLP/embedding layers with hand-written backprop, AdamW with clipping, cosine schedule; every matrix product through one <code>gemm</code> that the CPU or WebGPU supplies.</td><td><code>src/nn.mjs</code>, <code>page/gpu.mjs</code></td><td><span class="tag pass">mutation + fuzz</span> · GPU checked against CPU on load</td></tr>
-    <tr><th scope="row">Objectives</th><td>LeJEPA (invariance + SIGReg with Epps–Pulley slices), tied-softmax next-token loss — each with analytic gradients.</td><td><code>src/jepa.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Training loops</th><td>Image and text encoders under good / bad / prefix / next-token regimes; checkpoints; save/load of an encoder as JSON.</td><td><code>src/train.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Alignment</th><td>Mutual k-NN, whitening, one-rotation reports, pair curves, the one-rotation captioner, the pair-free rotation.</td><td><code>src/align.mjs</code>, <code>src/analysis.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Kernel</th><td>Dot/cosine, Jacobi eigensolver, PCA, orthogonal Procrustes, linear CKA, retrieval scoring, views, curve sweeps.</td><td><code>src/kernel.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Cost organ</th><td>Cost-case arithmetic from the buyer's own inputs.</td><td><code>src/brochure.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Worker + lab UI</th><td>A Web Worker trains off the main thread (WebGPU if present); live charts, showcases, your-data trainer, bridge builder with export/import.</td><td><code>page/lab.js</code>, <code>page/own.js</code>, <code>page/app.js</code></td><td>UI gate (no dead controls, vars, links; a11y)</td></tr>
-    <tr><th scope="row">Sealed run</th><td>Design, kernel hashes and claims committed first; 3 seeds on a fresh world seed trained in Node from the same kernel; scored by one script.</td><td><code>scripts/sealed-*.mjs</code>, <code>CLAIMS.md</code>, <code>SEAL.json</code>, <code>out/sealed-run.json</code></td><td>hashes embedded and shown</td></tr>
-    <tr><th scope="row">PWA shell</th><td>Service worker caches page, library and wasm; encoder weights are cached by transformers.js.</td><td><code>sw.js</code></td><td>live-checked</td></tr>
-    <tr><th scope="row">Build fixpoint</th><td><code>index.html</code> is generated; a test rebuilds it byte-for-byte and checks every embedded source equals its file.</td><td><code>scripts/build.mjs</code></td><td><span class="tag pass">CI</span></td></tr>
-  </tbody></table></div>
-</section>
-
-<section id="adoption" aria-labelledby="h-adopt">
-  <h2 id="h-adopt">Adoption — what it does for a business, and how to roll it out</h2>
-  <p>Two practical things come out of this. <strong>A domain encoder on your own text</strong> — trained in an afternoon from pairs your teams already have (a title and its description, a question and its paraphrase), on the machine that holds the data. And <strong>a bridge between encoders you already use</strong> — if two models agree up to a rotation, one small stored bundle lets you search, route and match across them without re-indexing or retraining.</p>
-  <ol class="steps">
-    <li><strong>Week 0 — look (free).</strong> Paste ten of your own real pairs into the bridge builder, or a few hundred items into “Train on your own data”, and read the held-out numbers. Nothing leaves the machine.</li>
-    <li><strong>Week 1 — measure on your data.</strong> Collect 50–200 genuine pairs (the same item described twice by different people or systems). Fit on about 70%, score on the other 30%. This is the go/no-go number. <em>Who:</em> a domain owner supplies and checks the pairs (an afternoon); one engineer runs the kernel; nobody needs GPU access.</li>
-    <li><strong>Week 2–3 — pilot.</strong> Wire the encoder or the bridge into one search or matching path behind a flag; compare with the current path on real queries.</li>
-    <li><strong>Month 2 — roll out.</strong> Store the artifacts with your model files: the trained encoder JSON, or the bridge bundle (the k×k rotation plus each encoder's mean and k axes — about 19,800 numbers at k = 24 and 384-d encoders, under 100 KB as 32-bit floats). <em>Who:</em> the engineer owns the stored files and the monitoring. <em>Monitoring:</em> re-score the held-out pairs and re-run the shuffled-pairs control weekly and on any encoder or data change; a falling score, or a shuffled score that stops sitting near chance, means re-fit.</li>
-  </ol>
-  <h3>Use the kernels in your own code</h3>
-  <pre>import { makeSpace, fitRotation, toA, toBrotated, nearest, alignReport } from "./kernel.mjs";
-import { trainRun, encoderToJSON, embedFeatures, groupsTextSource } from "./train.mjs";
-import { cpuBackend } from "./nn.mjs";
-
-// 1 · an encoder trained from scratch on your own descriptions (groups: arrays of token-id rows, one array per item)
-const run = await trainRun(cpuBackend, { modality: "text", regime: "good", seed: 1, steps: 1500, textSource: groupsTextSource(groups),
-                                          vocab: vocab.length, evalSets: { val, test }, evalAt: [1500] });
-const saved = encoderToJSON(run.enc, vocab);                    // plain JSON you can store anywhere
-
-// 2 · a bridge between two encoders you already have
-const space = makeSpace({ poolA, poolB, k: 24 });               // each encoder's own centre + axes, no pairs needed
-const model = fitRotation(space, anchorsA, anchorsB);           // ONE orthogonal map
-const report = alignReport(model, heldOutA, heldOutB);          // before / after on pairs the map never saw
-const hits = nearest(toBrotated(model, [vecFromB])[0], toA(model, indexVecsFromA), 5);</pre>
-</section>
-
-<section id="brochure" aria-labelledby="h-bro">
-  <h2 id="h-bro">Brochure — for the buyer</h2>
-  <h3>What it does</h3>
-  <p>Trains small text encoders from scratch on your own descriptions, and joins separately-trained encoders with <strong>one rotation</strong> — no retraining, no GPU farm, no paired-data licensing programme. It runs <strong>entirely client-side</strong>: in the user's browser, on their graphics chip, so the text you work with never leaves the device.</p>
-  <h3>The benefit for each role</h3>
-  <div class="grid g3">
-    <div class="card"><h4>CEO</h4><p>Switch or combine AI vendors without a re-platforming programme; own a domain encoder trained on your own data. A test you can run in an afternoon, with a go/no-go number, before any spend.</p></div>
-    <div class="card"><h4>CFO</h4><p>Replaces a recurring retraining and data-licensing line with a one-off labelling task of tens to hundreds of pairs (use the <a href="#cost">calculator</a> with your own figures). Marginal compute is the user's device.</p></div>
-    <div class="card"><h4>COO</h4><p>A step in a runbook, not a project: collect pairs, fit, score, flag. Re-fit when a model is upgraded; the shuffled-pairs control is a ready-made monitor.</p></div>
-    <div class="card"><h4>CTO</h4><p>A small, readable, MIT-licensed set of kernels with a mutation-gated test suite; artifacts are plain JSON (an encoder, or a rotation bundle of k×k plus each encoder's mean and axes). No new serving infrastructure.</p></div>
-    <div class="card"><h4>CISO / DPO</h4><p>Training and evaluation happen on the endpoint; the page makes no request carrying your text and shows a live ledger of what it contacted (below). No account, no cookie, no analytics.</p></div>
-    <div class="card"><h4>Data &amp; search teams</h4><p>Bridge indexes built on different encoders; train a domain encoder on your own pairs; test an upgrade path in minutes and see exactly where it fails — the controls say so.</p></div>
-  </div>
-  <h3>Comparison with what you pay now</h3>
-  <div class="tablewrap"><table><thead><tr><th>Way to get models to interoperate</th><th>Main cost drivers</th><th>Data leaves your estate?</th><th>Time to a first answer</th></tr></thead><tbody>
-    <tr><th scope="row">Retrain / fine-tune a joint model</th><td>Paired corpus (licensing or labelling), GPU hours per retrain, repeated on every model change, specialist time</td><td>Often (cloud GPUs, data vendors)</td><td>Weeks</td></tr>
-    <tr><th scope="row">Hosted per-seat product or embedding API</th><td>Seats × price × months; per-call fees; re-index on vendor change</td><td>Yes — your text goes to the vendor</td><td>Days (plus procurement)</td></tr>
-    <tr><th scope="row"><strong>One rotation, or an encoder trained here</strong></th><td>A few dozen to a few hundred labelled pairs, once; a small file to store</td><td><strong>No</strong> — runs in the browser / on your own machines</td><td>Minutes to test, days to pilot</td></tr>
-  </tbody></table></div>
-  <h3>Security, compliance and data protection</h3>
-  <details open><summary>Where does my text go?</summary><p>Nowhere. Training and embedding run in your tab (a worker thread), and after the encoders are cached the page works offline. The only network traffic is this page's files, the library from jsDelivr and the pretrained encoder weights from Hugging Face — downloads of public files. The ledger below lists every host the page contacted and whether any request carried a body; you can also confirm in your browser's developer tools. The run receipt includes this ledger.</p><div id="ledger" class="card mono" aria-live="polite">Ledger starts when the page loads.</div></details>
-  <details><summary>What does it store on my device?</summary><p>Only files, in your browser's own cache storage: this page, the library and the encoder weights (so it works offline). No cookies, no accounts, no analytics. Your typed text, training data and anchor pairs live in the tab's memory only and are gone when you close it; encoders and bridges are saved only when you press Download. To remove everything: clear this site's data in your browser settings.</p></details>
-  <details><summary>Is personal data processed? Do I need a DPA?</summary><p>For use of this page: no personal data is transmitted to us or to anyone, so there is no processor relationship for the test. Anything you build on the kernels inside your estate is your own processing under your own governance.</p></details>
-  <details><summary>Third-party components and licences</summary><p>transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (MIT) run the pretrained encoders; each encoder keeps its own licence on its model card. The training kernels and the page are MIT. The library version is pinned; we have not audited these components, so for regulated use, vet and mirror them under your own supply-chain policy.</p></details>
-  <details><summary>Supply-chain and integrity</summary><p>Every gated kernel is shipped as readable source inside the page; the page shows its SHA-256 and compares it with the mutation-gate record. To check it yourself: hash the file in the repository and run <code>node --test test/*.test.mjs</code>; CI fails if the gate record is older than the code.</p></details>
-  <details><summary>Certifications</summary><p>None. This is an evaluation and training tool; there is no SOC 2 or ISO claim.</p></details>
-  <h3>Deployment and roll-out</h3>
-  <p>Zero-install: a link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code> to any static host. Air-gapped: mirror the pinned library build and the encoder files onto your own origin, then set <code>window.STITCH_TF_URL</code> and <code>window.STITCH_MODEL_HOST</code> before the page script runs. Prerequisites: a static web server, HTTPS or localhost (service workers and WebGPU require it).</p>
-  <h3>Support and ownership</h3>
-  <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your data, your trained encoders, your bridge files and anything you build on the kernels. Support is via the repository's issue tracker; a service level is agreed in writing.</p>
-  <h3>Risks, answered straight</h3>
-  <ul>
-    <li><strong>“Does it work on my data?”</strong> Only your items can say, and the page scores on held-out ones. That is why the go/no-go test is week 1.</li>
-    <li><strong>“Does the paper's 42× apply to me?”</strong> That figure belongs to research-scale training of JEPAs. The page measures its own toy-scale ratio live and labels it as such.</li>
-    <li><strong>“Is the theory settled?”</strong> A published critique argues the proof is vacuous in its idealised limit; it is summarised above with the measurements that bear on it. The practical results here do not depend on the theorem: every score is measured on held-out items.</li>
-    <li><strong>“Won't tiny models just add up to a big one?”</strong> No — our femto-cube test says exactly that (above, in red).</li>
-    <li><strong>“What if two encoders really disagree?”</strong> Then the before/after gap is small, the controls show it, and you have saved the integration cost.</li>
-    <li><strong>Model licences.</strong> Check each pretrained encoder's model card for your use.</li>
-  </ul>
-  <h3>The case for the board</h3>
-  <p>A published theorem and a published critique agree on one practical point: positive-pair quality decides how well separately-trained encoders line up, and one rotation, fitted from a handful of genuine pairs, can join them. Small, gated, open kernels let your own team test that on your own data this week, at the cost of a few dozen labelled pairs and no data leaving the building — and train an encoder of your own while they are at it. If the held-out number is good, a recurring retraining and licensing line is replaced by a small stored file. If it is bad, you learn that in an afternoon, from a supplier whose page carries its own failed experiment.</p>
-</section>
-
-<section id="cost" aria-labelledby="h-cost">
-  <h2 id="h-cost">Cost calculator — your figures, computed by the gated kernel</h2>
-  <div class="notice">Enter your own numbers; the arithmetic is <code>costCase()</code> in <code>src/brochure.mjs</code> (<em>mutation-gated</em>: each arithmetic operator was deliberately broken, one at a time, and the tests had to notice). <strong>Worked example</strong> fills values labelled illustrative.</div>
-  <p class="mut"><strong>One measured reference point:</strong> our own femto-cube round 1 trained its GPU teachers for about 30 cents of rented GPU in total (<a href="https://github.com/sjgant80-hub/femto-cube/blob/main/rounds/r1/RESULT.md" rel="noopener">femto-cube rounds/r1/RESULT.md</a>). That is the scale for very small models; your figures scale with model size and how often you retrain.</p>
-  <div class="grid g3" id="costForm">
-    <div><label for="cPairs">Paired examples you'd otherwise license/label</label><input id="cPairs" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cPer">Cost per labelled pair (£)</label><input id="cPer" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cRetr">Retrains per year</label><input id="cRetr" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cHrs">GPU hours per retrain</label><input id="cHrs" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cRate">GPU £ per hour</label><input id="cRate" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cSeats">Seats on a hosted product</label><input id="cSeats" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cSeatP">Hosted price per seat per month (£)</label><input id="cSeatP" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cAnch">Anchor pairs you'd label for the stitch</label><input id="cAnch" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cAnchP">Cost per anchor pair (£) — genuine second descriptions cost more than bulk pairs</label><input id="cAnchP" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cSup">Support/engineering for the stitch, £ per year</label><input id="cSup" type="number" min="0" step="any" inputmode="decimal"></div>
-    <div><label for="cYears">Years</label><input id="cYears" type="number" min="1" step="1" inputmode="numeric" value="3"></div>
-  </div>
-  <div class="row"><button id="btnEx" type="button" class="sec">Load the worked example (illustrative)</button><button id="btnCostClear" type="button" class="sec">Clear</button></div>
-  <div id="costOut" class="card" aria-live="polite"><p class="mut">Enter figures to compare. Empty fields count as zero.</p></div>
-</section>
-
-<section id="walk" aria-labelledby="h-walk">
-  <h2 id="h-walk">Simulated prospective-client walkthrough</h2>
-  <p class="mut">Buyer personas opened the live page cold, clicked every control, read every explainer and number, and reported gaps. This records what they found and what was changed before release. It is a simulation by the builder (personas played by a local model plus a scripted click-through in a real browser), not a record of real customers.</p>
-  <div id="walkBody">{{WALK}}</div>
-</section>
-
-<section id="trust" aria-labelledby="h-trust">
-  <h2 id="h-trust">Gate and receipt — why you can trust the code that ran</h2>
-  <p>The kernels are <code>src/*.mjs</code>, loaded by this page from the exact bytes embedded below. The <strong>witness mutation gate</strong> flipped each operator in those files one at a time (<span id="gMut">{{GATE_KILLED}} of {{GATE_TOTAL}}</span> mutants) and re-ran the tests: every flip made a test fail except <span id="gIgn">{{GATE_IGN}}</span> reviewed-equivalent mutants, each with a written reason (<span id="gSurv">{{GATE_SURV}}</span> survivors), and a hostile-input battery was thrown at every exported function (<span id="gFuzz">{{GATE_FUZZ}}</span> functions, none throws). Re-run it any time; it is the same tool as CI.</p>
-  <div class="card mono" id="hashBox" aria-live="polite">Computing kernel hash…</div>
-  <details><summary>Show the core kernel source that this page executes</summary><pre id="kernelPre"></pre></details>
-</section>
-
 </main>
+
 <footer>
-  <p class="credit">Powered by the Konomi architecture, created by Thomas Frumkin.</p>
-  <p class="credit">DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</p>
-  <p><strong>platonic-stitch</strong> · supplier AI Native Solutions · MIT licence · <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">source</a> · <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube</a></p>
-  <p>Idea and theorem: Randall Balestriero &amp; Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv:2610.39302</a>. Critique: Xin Li, <a href="https://arxiv.org/abs/2611.16182" rel="noopener">arXiv:2611.16182</a>. Pretrained encoders: their authors, via the Xenova ONNX mirror on Hugging Face. Library: transformers.js.</p>
+  <p><strong>platonic-stitch</strong> · supplier AI Native Solutions · MIT licence · built 2026-12-16 · <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">source</a> · <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube (our honest negative)</a></p>
+  <p>Idea and theorem: Randall Balestriero &amp; Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv:2610.39302</a>. Encoders: their respective authors, via the Xenova ONNX mirror on Hugging Face. Library: transformers.js. Not affiliated with the paper's authors or institutions.</p>
+  <p class="credits"><strong>Powered by the Konomi architecture, created by Thomas Frumkin.</strong><br><strong>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</strong></p>
 </footer>

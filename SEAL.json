@@ -1,5 +1,5 @@
 {
- "sealedAt": "2026-12-16T23:21:39.358Z",
+ "sealedAt": "2026-12-16T23:23:23.224Z",
  "note": "Design, kernels and claims fixed before the sealed run was scored.",
  "sha256": {
   "src/kernel.mjs": "6efe352716e1e150d3f25d16f3beb3f6e5f482f941e49290a3a47adea76d2775",
@@ -12,6 +12,6 @@
   "data/sealed-config.json": "69d2ee9e3c379cb78f92998c2915b7d720119b40b2e3d713d5886a0da5947e33",
   "CLAIMS.md": "76ff7afd982ddac38cfb05084edac451e18390876f2d5d512b43b85bb944f216",
   "scripts/sealed-run.mjs": "4dd17982157f33d1ff6b76cd3c174203566a067604e519faff72c1d50b2b73ca",
-  "scripts/sealed-score.mjs": "8ebda99623caa51f6dda6d136350eccef2f73314e13a94454b433bc6b5203990"
+  "scripts/sealed-score.mjs": "711a12d17cba7cd4080fcde0dc57db7b682180953a4c023d8710fa12b20b75a3"
  }
 }

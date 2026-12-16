@@ -31,7 +31,7 @@ for (const [m, r] of cfg.runs.filter(([mm]) => mm === 'text')) {
     row.mutual = S.mean(per.map((p) => p.mutual)); row.mutualSd = S.sd(per.map((p) => p.mutual));
     row.r1 = S.mean(per.map((p) => p.r1)); row.r5 = S.mean(per.map((p) => p.r5)); row.residual = S.mean(per.map((p) => p.residual)); row.residualSd = S.sd(per.map((p) => p.residual));
     row.residualByK = Object.fromEntries(cfg.kReport.map((k) => [k, S.mean(per.map((p) => p.byK[k]))]));
-    row.perSeed = per.map((p) => p.mutual);
+    row.perSeed = per.map((p) => p.mutual); row.residualPerSeed = per.map((p) => p.residual);
     return row;
   });
 }

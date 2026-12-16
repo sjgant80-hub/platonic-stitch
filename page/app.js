@@ -257,7 +257,7 @@ async function rebuildSpace() {
   $('#d1Msg').textContent = '';
 }
 
-// ---------------------------------------------------------------- Demo 1
+// ---------------------------------------------------------------- Lab 1
 function currentAnchors() {
   const idx = S.order.slice(0, S.nPool);
   return {
@@ -336,7 +336,7 @@ $('#btnCustom').addEventListener('click', async () => {
   finally { $('#btnCustom').disabled = false; }
 });
 
-// ---------------------------------------------------------------- Demo 1b: search across models through the rotation
+// ---------------------------------------------------------------- Lab 1b: search across models through the rotation
 function indexItems() {
   const items = TEST.map((s, i) => ({ text: s[0], v: S.E.A.testA[i], scene: i }));
   for (const c of S.idxCustom) items.push({ text: c.text, v: c.v, scene: -1 });
@@ -401,7 +401,7 @@ $('#btnIdx').addEventListener('click', async () => {
 $('#btnIdxClear').addEventListener('click', () => { S.idxCustom = []; $('#idxN').textContent = String(indexItems().length); $('#idxMsg').textContent = 'Removed your lines.'; });
 function renderPlay() { $('#idxN').textContent = String(indexItems().length); }
 
-// ---------------------------------------------------------------- Demo 2: good views vs bad views
+// ---------------------------------------------------------------- Lab 2: good views vs bad views
 const MODES = [
   { key: 'good', label: 'Good views — two genuine descriptions of one scene', short: 'good views', color: 'var(--good)', dash: '' },
   { key: 'split', label: 'Bad views — prefix → continuation of one description (what next-token prediction sees)', short: 'prefix → continuation', color: 'var(--split)', dash: '7 4' },
