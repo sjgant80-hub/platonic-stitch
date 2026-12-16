@@ -91,8 +91,10 @@ test('honesty: the run/cited split, the credit, the verified citation, and the f
 });
 
 test('privacy and hygiene: no cosmology, no PII, no tracking, library pinned, no stray network', () => {
-  assert.ok(!/konomi|cosmolog|kappa|\bκ\b|\bφ\b|simon gant|sjgant80@|@gmail|google-analytics|googletagmanager|gtag\(|plausible|hotjar|mixpanel|segment\.com/i.test(html), 'forbidden word on the public page');
+  assert.ok(!/cosmolog|kappa|\bκ\b|\bφ\b|simon gant|sjgant80@|@gmail|google-analytics|googletagmanager|gtag\(|plausible|hotjar|mixpanel|segment\.com/i.test(html), 'forbidden word on the public page');
   assert.ok(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(html.replace(/noreply/g, '')), 'email-shaped string on the page');
+  assert.ok(html.includes('Powered by the Konomi architecture, created by Thomas Frumkin.'), 'Konomi credit verbatim (HARD rule)');
+  assert.ok(html.includes('DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.'), 'Gary W. Floyd credit verbatim (HARD rule)');
   assert.ok(app.includes("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/"), 'library must be version-pinned');
   const urls = new Set([...app.matchAll(/https?:\/\/[^\s'"`)]+/g)].map((m) => m[0]));
   for (const u of urls) if (u !== 'http://www.w3.org/2000/svg') assert.ok(/^https:\/\/cdn\.jsdelivr\.net\/npm\/@huggingface\/transformers@4\.3\.2\//.test(u), 'unexpected URL in script: ' + u);

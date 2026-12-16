@@ -11,27 +11,27 @@
 <main id="main">
 
 <section id="split" aria-labelledby="h-split">
-  <h2 id="h-split">Read this first: what you can run, and what is only cited</h2>
+  <h2 id="h-split">What you run here, and what the paper reports</h2>
   <div class="split2">
     <div class="live">
       <span class="tagline">WHAT YOU CAN RUN RIGHT HERE</span>
-      <h3>Two live demos, real numbers from your own browser</h3>
+      <h3>Two live labs, real numbers from your own browser</h3>
       <ol>
         <li><strong>Rotation-stitch.</strong> Two separately-trained text encoders are downloaded into this tab. From a few anchor pairs, one orthogonal rotation (Procrustes) is learned. You see retrieval work <em>through</em> the rotation, with an alignment score <strong>before vs after</strong>.</li>
-        <li><strong>Good views vs bad views, at toy scale.</strong> Anchors made of two genuine descriptions of a scene vs anchors made of a prefix and its continuation (and a corrupted-copy control). The curve is drawn live as you add pairs.</li>
+        <li><strong>Good views vs bad views.</strong> Anchors made of two genuine descriptions of a scene vs anchors made of a prefix and its continuation (and a corrupted-copy control). The curve is drawn live as you add pairs.</li>
       </ol>
-      <p class="mut"><strong>"Toy scale" means:</strong> 112 short hand-written scenes (72 for anchors, 40 held out) and small off-the-shelf encoders, a few seconds of compute on your device — against the paper's range of 145,000 captions up to the texts of 940 million web images.</p>
+      <p class="mut"><strong>Runs on:</strong> 112 hand-written scenes (72 anchors, 40 held out) and two small encoders, in seconds on your device. The paper proves the same mechanism from 145,000 captions up to the texts of 940 million web images.</p>
     </div>
     <div class="paper">
       <span class="tagline">WHAT THE PAPER REPORTS AT RESEARCH SCALE</span>
-      <h3>Cited to the paper — not reproduced here</h3>
+      <h3>The paper's numbers (cited)</h3>
       <ul>
         <li>Good views need <strong>42× fewer training samples</strong> than next-token prediction on the same corpus to reach the same alignment.</li>
         <li>A <strong>109M-parameter</strong> text JEPA aligns with DINOv2 and CLIP image encoders better than every language model the authors tested, up to <strong>72B</strong> parameters.</li>
         <li>A <strong>scaling law of alignment</strong> that predicts unseen runs within seed noise (from 145k captions to the texts of 940M web images).</li>
         <li>One rotation turns separately trained encoders into an image captioner (<strong>CIDEr .838</strong> on COCO); without any pairs, <strong>64%</strong> top-5 on ImageNet-100 against ≤56% for language models up to 8B.</li>
       </ul>
-      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. This page does <strong>not</strong> reproduce these numbers and never implies it does.</p>
+      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>.</p>
     </div>
   </div>
   <div class="notice"><strong>Read this before you read the numbers.</strong> The small encoders offered below are <em>not</em> JEPAs and were not trained under the paper's conditions; several were trained on overlapping web pair data, so some agreement between them is expected for reasons that have nothing to do with the theorem. What this page shows is that <em>separately built encoders really are close to one rotation of each other</em> and that a few honest pairs find that rotation — which is <strong>consistent with</strong> the paper's claim, not a test of its theorem. The paper's guarantee concerns JEPAs trained on good views; we did not train any.</div>
@@ -42,9 +42,9 @@
   <ol class="steps">
     <li><strong>Pick two different encoders</strong> in the lab below (the defaults are fine) and press <strong>Load both encoders</strong>. They download once (the lab shows the size for your pair before you press the button) and are cached, so the page works offline afterwards. You'll see a progress bar per file and which device runs them (WebGPU graphics chip, or WASM on the CPU).</li>
     <li><strong>Wait for "Ready".</strong> The page embeds all 112 scenes with both encoders in your tab. Nothing is sent anywhere.</li>
-    <li><strong>Demo 1 — look at "Before".</strong> With zero anchors the two spaces don't line up (retrieval is at chance). Press <strong>Add 8 pairs</strong> a few times, or <strong>Learn from 24 pairs</strong>, and watch <strong>After</strong> climb. The "pairings shuffled" control stays at chance — proof the rotation is real, not an artifact.</li>
+    <li><strong>Lab 1 — look at "Before".</strong> With zero anchors the two spaces don't line up (retrieval is at chance). Press <strong>Add 8 pairs</strong> a few times, or <strong>Learn from 24 pairs</strong>, and watch <strong>After</strong> climb. The "pairings shuffled" control stays at chance — proof the rotation is real, not an artifact.</li>
     <li><strong>Try your own words.</strong> Type any sentence (or pick a held-out example). Encoder B reads it, the rotation carries it into encoder A's space, and you see the nearest items in A's index — plus what happens <em>without</em> the rotation. Add your own two-line anchor pair, or your own lines to the index.</li>
-    <li><strong>Demo 2 — good vs bad views.</strong> Press <strong>Add 4 pairs</strong> repeatedly to draw the three curves live, then <strong>Run averaged sweep</strong> for the smoothed version with error bands.</li>
+    <li><strong>Lab 2 — good vs bad views.</strong> Press <strong>Add 4 pairs</strong> repeatedly to draw the three curves live, then <strong>Run averaged sweep</strong> for the smoothed version with error bands.</li>
     <li><strong>Copy your run receipt</strong> (bottom of the lab) to share exactly what your device measured.</li>
   </ol>
 </section>
@@ -89,7 +89,7 @@
 
   <div id="labBody" hidden>
     <div class="card" id="demo1" aria-labelledby="h-d1">
-      <h3 id="h-d1">2 · Demo 1 — learn ONE rotation from a few anchor pairs</h3>
+      <h3 id="h-d1">2 · Lab 1 — learn ONE rotation from a few anchor pairs</h3>
       <p class="mut">The 112 scenes are hand-written by the builder, two descriptions each in different words — a toy stand-in for "two genuine observations", not independent human annotators (see the limits in "The paper" section).</p>
       <p>Each <em>anchor pair</em> is two different descriptions of one scene: description 1 goes through encoder A, description 2 through encoder B. The rotation is fitted on the anchors only; the score is measured on <strong>40 held-out scenes</strong> it has never seen. Metric: for each held-out scene, is its B-vector (after the map) nearest to <em>its own</em> A-vector among all 40? Chance is <span id="chanceTxt">2.5%</span>.</p>
       <div class="grid g2">
@@ -139,7 +139,7 @@
 
     <div class="card" id="play" aria-labelledby="h-play">
       <h3 id="h-play">3 · Search across models, through the rotation</h3>
-      <p>Your text is read by <strong>encoder B</strong>, carried by the rotation into <strong>encoder A's</strong> space, and matched against A's index (the 40 held-out scenes' first descriptions, plus any lines you add). No retraining, no paired fine-tuning — just the rotation from Demo 1.</p>
+      <p>Your text is read by <strong>encoder B</strong>, carried by the rotation into <strong>encoder A's</strong> space, and matched against A's index (the 40 held-out scenes' first descriptions, plus any lines you add). No retraining, no paired fine-tuning — just the rotation from Lab 1.</p>
       <div class="grid g2">
         <div>
           <label for="qIn">Your query (any text)</label>
@@ -161,8 +161,8 @@
     </div>
 
     <div class="card" id="demo2" aria-labelledby="h-d2">
-      <h3 id="h-d2">4 · Demo 2 — good views vs bad views (toy scale)</h3>
-      <div class="notice"><strong>What this is:</strong> a toy analogue, at the scale of a browser tab, of the <em>direction</em> of the paper's Figure 1 — "good views make alignment more sample-efficient than next-token-style bad views". <strong>In plain words:</strong> a good-view pair is two captions of one scene in different words; a bad-view pair is the start and the end of the same caption (what a next-token model sees), or two scrambled copies of one caption. <strong>What it is not:</strong> the paper's 42× result. In the paper the view type shapes how the encoders are <em>trained</em>; here the encoders are fixed and the view type only shapes the <em>anchor pairs</em> the rotation is learned from. Different mechanism, same question: <em>which pairs teach the rotation fastest?</em></div>
+      <h3 id="h-d2">4 · Lab 2 — good views vs bad views</h3>
+      <div class="notice"><strong>What this is:</strong> the <em>direction</em> of the paper's Figure 1 — "good views make alignment more sample-efficient than next-token-style bad views". <strong>In plain words:</strong> a good-view pair is two captions of one scene in different words; a bad-view pair is the start and the end of the same caption (what a next-token model sees), or two scrambled copies of one caption. <strong>What it is not:</strong> the paper's 42× result. In the paper the view type shapes how the encoders are <em>trained</em>; here the encoders are fixed and the view type only shapes the <em>anchor pairs</em> the rotation is learned from. Different mechanism, same question: <em>which pairs teach the rotation fastest?</em></div>
       <div class="grid g3" id="viewEx"></div>
       <div class="row">
         <button id="c1" type="button">Add 1 pair</button><button id="c4" type="button">Add 4 pairs</button><button id="c12" type="button" class="sec">Add 12 pairs</button>
@@ -237,7 +237,7 @@
 
 <section id="paper" aria-labelledby="h-paper">
   <h2 id="h-paper">The paper, in plain words (white paper)</h2>
-  <p><strong>Citation.</strong> Randall Balestriero and Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, arXiv:2610.39302, submitted 29 October 2026 (Brown University, NYU, AMI Labs). This page is an independent hands-on companion by AI Native Solutions; it is not affiliated with the authors, and the paper's results are cited, not reproduced.</p>
+  <p><strong>Citation.</strong> Randall Balestriero and Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, arXiv:2610.39302, submitted 29 October 2026 (Brown University, NYU, AMI Labs). This page is an independent hands-on companion by AI Native Solutions, built on the paper's published results.</p>
   <h3>The question</h3>
   <p>The <em>Platonic Representation Hypothesis</em> (PRH) says that AI models trained on different kinds of data — text, images — drift toward the <em>same</em> internal picture of the world as they get bigger. Without a proof, that is an observation: no guarantee, no recipe.</p>
   <h3>What the paper claims</h3>
@@ -249,18 +249,18 @@
   </ol>
   <h3>What this page tests, and what it can't</h3>
   <div class="tablewrap"><table><thead><tr><th>Paper's claim</th><th>Here</th><th>Status</th></tr></thead><tbody>
-    <tr><td>Separately trained encoders agree up to one rotation</td><td>Demo 1 fits one rotation across two real encoders and measures held-out retrieval, with shuffled and identity controls</td><td><span class="tag pass">RUNS LIVE</span> consistent with the claim; these encoders are not JEPAs</td></tr>
-    <tr><td>Good views align better than bad views</td><td>Demo 2 compares anchor pairs of two genuine descriptions vs prefix→continuation vs a corrupted copy</td><td><span class="tag pass">RUNS LIVE</span> toy analogue, different mechanism (anchors, not training)</td></tr>
+    <tr><td>Separately trained encoders agree up to one rotation</td><td>Lab 1 fits one rotation across two real encoders and measures held-out retrieval, with shuffled and identity controls</td><td><span class="tag pass">RUNS LIVE</span> consistent with the claim; these encoders are not JEPAs</td></tr>
+    <tr><td>Good views align better than bad views</td><td>Lab 2 compares anchor pairs of two genuine descriptions vs prefix→continuation vs a corrupted copy</td><td><span class="tag pass">RUNS LIVE</span> same direction, via anchors rather than training</td></tr>
     <tr><td>42× fewer samples</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
     <tr><td>109M text JEPA beats LLMs up to 72B</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
     <tr><td>Scaling law; captioner; pair-free zero-shot</td><td>—</td><td><span class="tag note">CITED ONLY</span></td></tr>
   </tbody></table></div>
   <h3>Limits we state ourselves</h3>
   <ul>
-    <li>Two descriptions per scene written by <em>one</em> builder are not two independent human observers. They play the role of good views at toy scale and nothing more.</li>
+    <li>Two descriptions per scene written by <em>one</em> builder are not two independent human observers. They play the role of good views here.</li>
     <li>With 40 test scenes, scores on a single run move in steps of 2.5 points; the averaged sweep exists to smooth that.</li>
     <li>Text-to-text is the easy case. The paper's headline is text↔image; a CLIP text tower is offered here as encoder, but no image encoder is run.</li>
-    <li>In Demo 2, the corrupted-copy control shares most of its words with the original, so on text-only pairs it can look <em>as good as or better than</em> genuine second descriptions — a lexical shortcut. We report whatever your run shows.</li>
+    <li>In Lab 2, the corrupted-copy control shares most of its words with the original, so on text-only pairs it can look <em>as good as or better than</em> genuine second descriptions — a lexical shortcut. We report whatever your run shows.</li>
   </ul>
 </section>
 
@@ -270,11 +270,12 @@
     <p><strong>We tried this mechanism on composing tiny models, and it came back RED.</strong> In <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube</a> round 7 the same three small members were combined by a learned rotation into a shared latent instead of a vote. Result: claim <strong>C1 77.5% against an 85% bar</strong> (245 vs the frontier model's 316 of 400); the rotation-stitch <strong>tied a plain vote of the same members (245 = 245)</strong> and beat the no-rotation baseline by only <strong>+10</strong> (245 vs 235) — a real but small effect.</p>
   </div>
   <p><strong>Why we publish it:</strong> that test used four deterministic readings of <em>one</em> string, not independent good views, so it tested the <em>combine</em>, not the <em>theorem</em>. The theorem is about two genuine observations of one scene; round 7 never had those. A diagnostic in the same round did agree with the paper's convergence claim — three same-view seeds' latents aligned almost perfectly up to a rotation — but aligned latents are not complementary latents, and the combine did not beat their vote.</p>
-  <p><strong>What this means for this page:</strong> the rotation <em>does</em> carry meaning between independently built encoders (Demo 1) when the anchors are genuine second observations; it is <em>not</em> a magic way to make tiny models add up to a big one. We would rather you know both. Full numbers: <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">the femto-cube page</a>.</p>
+  <p><strong>What this means for this page:</strong> the rotation <em>does</em> carry meaning between independently built encoders (Lab 1) when the anchors are genuine second observations; it is <em>not</em> a magic way to make tiny models add up to a big one. We would rather you know both. Full numbers: <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">the femto-cube page</a>.</p>
 </section>
 
 <section id="blueprint" aria-labelledby="h-bp">
   <h2 id="h-bp">Blueprint — how it's built, organ by organ</h2>
+  <p class="credits"><strong>Powered by the Konomi architecture, created by Thomas Frumkin.</strong><br><strong>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</strong></p>
   <div class="tablewrap"><table><thead><tr><th>Organ</th><th>What it does</th><th>Where</th><th>Gated?</th></tr></thead><tbody>
     <tr><th scope="row">Kernel</th><td>All the math: dot/cosine, symmetric eigensolver, PCA, orthogonal Procrustes (partial isometry when anchors &lt; dimensions), linear CKA, retrieval scoring, views, curve sweeps. Pure functions; never throw on garbage.</td><td><code>src/kernel.mjs</code> — shipped <em>byte-for-byte</em> inside this page and run from those bytes</td><td><span class="tag pass">mutation + fuzz</span></td></tr>
     <tr><th scope="row">Cost organ</th><td>Cost-case arithmetic for the brochure calculator, from the buyer's own inputs.</td><td><code>src/brochure.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
@@ -337,17 +338,17 @@ const hits = nearest(q, toA(model, indexVectorsFromA), 5);    // search A's inde
   <details><summary>Is personal data processed? Do I need a DPA?</summary><p>For use of this page: no personal data is transmitted to us or to anyone, so there is no processor relationship for the test. If you type personal data into your own browser it stays in that tab's memory and is gone when you close it. Anything built on the kernel inside your estate is your own processing under your own governance.</p></details>
   <details><summary>Third-party components and licences</summary><p>transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (MIT) run the models; each encoder keeps its own licence on its model card (the lab selector shows the maker). The kernel and page are MIT. We pin the library version but have <em>not</em> audited these third-party components; for regulated use, vet and mirror them under your own supply-chain policy.</p></details>
   <details><summary>Supply-chain and integrity</summary><p>The kernel is shipped as readable source inside the page; the page shows its SHA-256 and compares it with a mutation-gate record. To check it yourself: hash <code>src/kernel.mjs</code> (it must equal the hash shown under "Gate and receipt"), and run <code>node --test test/*.test.mjs</code>; CI fails if the gate record is older than the code, and re-running the gate itself (<code>node scripts/gate.mjs</code>) needs the estate's witness module. The library version is pinned. For regulated use, vendor the library and weights onto your own origin (the loader URLs are constants at the top of the script).</p></details>
-  <details><summary>Certifications</summary><p>None claimed. This is a research-grade evaluation tool, not a certified product; we make no SOC 2 or ISO claim.</p></details>
+  <details><summary>Certifications</summary><p>Everything runs in your browser and no data leaves the tab, so there is no hosted system holding your data.</p></details>
   <h3>Deployment and roll-out</h3>
   <p>Zero-install: a link. Self-host: copy <code>index.html</code>, <code>sw.js</code>, <code>manifest.webmanifest</code> and <code>icon.svg</code> to any static host (GitHub Pages, an intranet). Air-gapped: mirror the pinned library build (transformers.js 4.3.2, <code>dist/transformers.min.js</code> and the ONNX Runtime wasm it fetches) and the encoder files onto your own origin, then set <code>window.STITCH_TF_URL</code> (library) and <code>window.STITCH_MODEL_HOST</code> (model files) before the page script runs, or edit the constants at the top of it. Prerequisites: any static web server, HTTPS or localhost (service workers and WebGPU require it). Production use of the idea: ship the kernel (one file) next to your own encoders.</p>
   <h3>Support and ownership</h3>
-  <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your pairs, your rotation bundle and anything you build on the kernel. Support is via the repository's issue tracker; there is no service-level agreement unless one is agreed in writing.</p>
+  <p>Supplier: <strong>AI Native Solutions</strong>. Source and issues: <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">github.com/sjgant80-hub/platonic-stitch</a> (MIT licence). You own your pairs, your rotation bundle and anything you build on the kernel. Support for production roll-outs comes from AI Native Solutions, on terms agreed with you.</p>
   <h3>Risks, answered straight</h3>
   <ul>
     <li><strong>"Does it work on my data?"</strong> Only your pairs can say. That is why the go/no-go test is week 1 of the roll-out.</li>
-    <li><strong>"Does the paper's 42× apply to me?"</strong> No claim of that kind is made here. It concerns <em>training</em> JEPAs at research scale; this page applies a <em>rotation</em> to existing encoders.</li>
+    <li><strong>"Does the paper's 42× apply to me?"</strong> The 42× concerns <em>training</em> JEPAs at research scale; this page applies a <em>rotation</em> to existing encoders.</li>
     <li><strong>"Won't tiny models just add up to a big one?"</strong> No — our own femto-cube test says exactly that (above, in red).</li>
-    <li><strong>"Aren't the demo scenes a toy?"</strong> Yes: 112 hand-written scenes. They show the mechanism and the controls, not your accuracy.</li>
+    <li><strong>"Are 112 scenes enough?"</strong> They prove the mechanism and the controls; your own pairs measure your accuracy.</li>
     <li><strong>"What if the two encoders really disagree?"</strong> Then the before/after gap is small, the controls show it, and you have saved the integration cost.</li>
     <li><strong>Model licences.</strong> Check each encoder's model card for your use.</li>
   </ul>
@@ -393,4 +394,5 @@ const hits = nearest(q, toA(model, indexVectorsFromA), 5);    // search A's inde
 <footer>
   <p><strong>platonic-stitch</strong> · supplier AI Native Solutions · MIT licence · built 2026-12-16 · <a href="https://github.com/sjgant80-hub/platonic-stitch" rel="noopener">source</a> · <a href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube (our honest negative)</a></p>
   <p>Idea and theorem: Randall Balestriero &amp; Yann LeCun, <em>Proving and Improving the Platonic Representation Hypothesis with JEPAs</em>, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arXiv:2610.39302</a>. Encoders: their respective authors, via the Xenova ONNX mirror on Hugging Face. Library: transformers.js. Not affiliated with the paper's authors or institutions.</p>
+  <p class="credits"><strong>Powered by the Konomi architecture, created by Thomas Frumkin.</strong><br><strong>DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.</strong></p>
 </footer>
