@@ -207,7 +207,7 @@ async function startLab() {
       if (done.stopped) break;
     }
     await Promise.all(['good', 'bad', 'prefix', 'nt'].map((r) => liveCurve(r)));
-    $('#trStatus').textContent = 'Training finished. Scroll for the showcases: a captioner and a pair-free rotation made from the encoders you just trained.';
+    $('#trStatus').textContent = 'Training finished. Scroll down for a captioner and a pair-free rotation made from the encoders you just trained.';
     renderLabCharts(); $('#trShow').hidden = false; $('#btnCap').click();
   } catch (err) { $('#trStatus').textContent = 'Training failed: ' + String(err && err.message || err); }
   finally { LAB.running = false; $('#trStart').disabled = false; $('#trStop').disabled = true; }
@@ -215,7 +215,7 @@ async function startLab() {
 $('#trStart').addEventListener('click', startLab);
 $('#trStop').addEventListener('click', () => { stopJobs(); $('#trStatus').textContent = 'Stopping after the current step…'; });
 
-// ---------------------------------------------------------------- showcases: the one-rotation captioner and the pair-free rotation
+// ---------------------------------------------------------------- the one-rotation captioner and the pair-free rotation
 function pngOf(px) { const c = document.createElement('canvas'); c.width = c.height = LW.IMG; const g = c.getContext('2d'), im = g.createImageData(LW.IMG, LW.IMG); for (let i = 0; i < LW.IMG * LW.IMG; i++) { im.data[i * 4] = px[i * 3] * 255; im.data[i * 4 + 1] = px[i * 3 + 1] * 255; im.data[i * 4 + 2] = px[i * 3 + 2] * 255; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); c.className = 'pix'; c.setAttribute('role', 'img'); return c; }
 $('#btnCap').addEventListener('click', async () => {
   const im = LAB.runs['image-good']?.final, W_ = LAB.world; if (!im || !W_) return;
@@ -305,7 +305,7 @@ function renderSealed() {
   out.push(el('p', { class: 'mut', text: `Chance for mutual 10-NN is ${pctN(10 / (rec.config.nTest - 1))}; residual 1 means unrelated, 0 means identical up to the rotation. Untrained text encoders already sit near the chance floor, so the lift above it is what training bought.` }));
   out.push(el('h4', { text: 'Residual after ONE rotation, by number of kept dimensions k' }));
   const ks = rec.config.kReport; out.push(tableOf('Residual by k', ['Text regime', ...ks.map((k) => 'k = ' + k)], regs.map((r) => [RNAME[r], ...ks.map((k) => pctN(last(r).residualByK[k]))])));
-  out.push(el('h4', { text: 'How many items each regime needs (toy-scale analogue of the paper’s sample-efficiency claim)' }));
+  out.push(el('h4', { text: 'How many items each regime needs (1,800-scene analogue of the paper’s sample-efficiency claim)' }));
   out.push(tableOf('Items to reach where each regime ends', ['Slower regime', 'Where it ends (mutual 10-NN)', 'Untrained', 'Items it first needed', 'Good views needed', 'Factor', 'Against its whole budget'], ['nt', 'prefix', 'bad'].map((r) => {
     const q = rec.sampleRatio[r], f = LS.samplesToReach(gc, q.level), lift = q.level - rec.untrained[r];
     if (q.bound === 'atMost' || lift <= 0) return [RNAME[r], pctN(q.level), pctN(rec.untrained[r]), '—', '—', 'n/a: it ends at or below the untrained floor', '—'];
@@ -316,7 +316,7 @@ function renderSealed() {
     out.push(el('p', { text: hit ? `Read the other way: the best mutual 10-NN any other regime reaches at any checkpoint of its ${budget} items is ${pctN(top)}; good views are already above that at ${hit.samples} items (${pctN(hit.mutual)}), so the others need at least ${(budget / hit.samples).toFixed(0)}× more items than good views to get there.` : `No good-view checkpoint exceeds the best of the other regimes (${pctN(top)}).` })); }
   out.push(el('h4', { text: 'The two-by-two: image regime × text regime (mutual 10-NN / residual k = 8)' }));
   out.push(tableOf('Image regime against text regime', ['', ...regs.map((r) => RNAME[r].split(' (')[0])], ['good', 'bad'].map((im) => ['Image encoder: ' + (im === 'good' ? 'good views (two renders)' : 'bad views (two corruptions)'), ...regs.map((tx) => { const q = rec.final['image-' + im + '|text-' + tx]; return pctN(q.mutual) + ' / ' + pctN(q.residual); })])));
-  out.push(el('h4', { text: 'Showcase: one rotation as a captioner, and a rotation with no pairs' }));
+  out.push(el('h4', { text: 'One rotation as a captioner, and a rotation with no pairs' }));
   out.push(tableOf('Captioner and pair-free', ['Text regime', 'Exact scene @ 16 pairs', 'Exact scene @ ' + rec.config.nVal + ' pairs', 'Share of 5 attributes right @ ' + rec.config.nVal, 'Pair-free R@1', 'Pair-free residual'], regs.map((r) => { const a = rec.captioner['text-' + r + '|pairs-16'], b = rec.captioner['text-' + r + '|pairs-' + rec.config.nVal], pf = rec.pairFree['text-' + r]; return [RNAME[r], pctN(a.exact), pctN(b.exact), pctN(b.attr, 2), pctN(pf.r1), pctN(pf.residual)]; })));
   out.push(el('p', { class: 'mut', text: `Chance: exact scene ${pctN(rec.captionerChance.exact)}, pair-free R@1 ${pctN(rec.pairFreeChance.r1)}. The pair-free method here is our compact geometric stand-in, not the one the paper cites.` }));
   out.push(el('h4', { text: 'Rotation fitted on n pairs (R@1, good views vs next-token)' }));

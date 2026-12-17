@@ -22,7 +22,7 @@ A hands-on companion to **Randall Balestriero & Yann LeCun, _Proving and Improvi
 | next-token | 0.073 | 0.935 |
 | untrained encoders | 0.068 | 0.940 |
 
-S1 (good > every other regime, every seed) cleared · S2 (lower residual, every seed) cleared · S3 (≥ 3× fewer items to reach next-token's alignment): **13.1×**, and next-token ends only 0.005 above the untrained floor, so the stronger reading is that no other regime ever reaches what good views have at 24,064 items (≥ 16×) · S4 (one-rotation captioner ≥ 3× chance) cleared at 1.3% exact against 0.3% chance. The direction of the paper's claim reproduces at toy scale; absolute cross-modal alignment is modest (R@1 1.4%), and the toy factor is not comparable to the paper's 42×. Seed-to-seed, same-regime encoders agree far more (image·good residual 0.07) than good-view text encoders do (0.59): agreement between seeds does not certify alignment with another modality, which is the critique's point (arXiv 2611.16182) and is measured on the page.
+S1 (good > every other regime, every seed) cleared · S2 (lower residual, every seed) cleared · S3 (≥ 3× fewer items to reach next-token's alignment): **13.1×**, and next-token ends only 0.005 above the untrained floor, so the stronger reading is that no other regime ever reaches what good views have at 24,064 items (≥ 16×) · S4 (one-rotation captioner ≥ 3× chance) cleared at 1.3% exact against 0.3% chance. The direction of the paper's claim reproduces at 1,800 scenes and 3,000 steps; absolute cross-modal alignment is modest (R@1 1.4%), and the toy factor is not comparable to the paper's 42×. Seed-to-seed, same-regime encoders agree far more (image·good residual 0.07) than good-view text encoders do (0.59): agreement between seeds does not certify alignment with another modality, which is the critique's point (arXiv 2611.16182) and is measured on the page.
 
 **Shrunk, and why:** MLP encoders (not ViT/BERT), a 1,800-scene procedural world, V = 2 views, no batch-norm, 3,000 steps, a compact pair-free method (not Schnaus et al.), a retrieval captioner (not a generative decoder): everything has to train in a browser tab.
 
@@ -51,7 +51,7 @@ node scripts/gate.mjs              # the authoritative mutation gate (local rail
 
 ## Honest limits
 
-The offered encoders are not JEPAs and several share web pair data, so their agreement is *consistent with* the paper's claim, not a test of its theorem. 112 hand-written scenes (two descriptions each, by one author) are a toy. Text-to-text is the easy case; no image encoder is run. See the page's "Limits we state ourselves".
+The offered encoders are not JEPAs and several share web pair data, so their agreement is *consistent with* the paper's claim, not a test of its theorem. 112 hand-written scenes (two descriptions each, by one author) are a small set. Text-to-text is the easy case; no image encoder is run. See the page's "Limits we state ourselves".
 
 ---
 Powered by the Konomi architecture, created by Thomas Frumkin.  

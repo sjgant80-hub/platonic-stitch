@@ -41,7 +41,7 @@ function houseFacts(gate, ref, s) {
   const receipts = [
     stat(`<span class="was">${pc(nt.mutual)}</span><span class="arrow">→</span><span class="now">${pc(g.mutual)}</span>`, `<b>Mutual 10-NN with the image encoder</b>, next-token vs good views, end of training, ${s.config.modelSeeds.length} seeds`, SRC + 'sealed-run.json', 'out/sealed-run.json'),
     stat(`<span class="was">${f2(nt.residual)}</span><span class="arrow">→</span><span class="now">${f2(g.residual)}</span>`, '<b>Residual after ONE rotation</b>, next-token vs good views (0 = the same up to a rotation, 1 = unrelated)', SRC + 'sealed-run.json', 'out/sealed-run.json'),
-    stat(`<span class="now">${ratioText}</span>`, `<b>Fewer items</b> for good views to reach next-token's best alignment (${pc(nt.mutual)}, against ${pc(s.untrained.nt)} untrained). A toy-scale number, not the paper's 42×`, SRC + 'sealed-run.json', 'out/sealed-run.json'),
+    stat(`<span class="now">${ratioText}</span>`, `<b>Fewer items</b> for good views to reach next-token's best alignment (${pc(nt.mutual)}, against ${pc(s.untrained.nt)} untrained). At 1,800 scenes and 3,000 steps; not the paper's 42×`, SRC + 'sealed-run.json', 'out/sealed-run.json'),
     stat(`<span class="now">${pc(cap300.exact)}</span> <span class="was">vs ${pc(s.captionerChance.exact)}</span>`, `<b>The one-rotation captioner</b>: exact scene retrieved, rotation fitted on ${s.config.nVal} pairs (chance beside it)`, SRC + 'sealed-run.json', 'out/sealed-run.json'),
     gk, fc,
   ].join('\n');
@@ -49,7 +49,7 @@ function houseFacts(gate, ref, s) {
   const stack = [
     claim(v.s1, 'S1 · good views align better than every other regime, in every seed', `mutual 10-NN ${pc(g.mutual)} vs ${pc(bad.mutual)} masked, ${pc(pf.mutual)} prefix, ${pc(nt.mutual)} next-token`),
     claim(v.s2, 'S2 · lower residual after one rotation, in every seed', `${f2(g.residual)} vs ${f2(bad.residual)} / ${f2(pf.residual)} / ${f2(nt.residual)}`),
-    claim(v.s3, 'S3 · at least 3× fewer items to reach next-token\'s alignment', ratio && ratio.ratio !== null ? `${ratioText} to reach ${pc(ratio.level)}; ${end ? end.ratio.toFixed(0) + '× against next-token\'s whole budget' : ''} (toy scale)` : 'never reached'),
+    claim(v.s3, 'S3 · at least 3× fewer items to reach next-token\'s alignment', ratio && ratio.ratio !== null ? `${ratioText} to reach ${pc(ratio.level)}; ${end ? end.ratio.toFixed(0) + '× against next-token\'s whole budget' : ''} (1,800 scenes, 3,000 steps)` : 'never reached'),
     claim(v.s4, 'S4 · the one-rotation captioner is at least 3× chance', `${pc(cap300.exact)} exact vs ${pc(s.captionerChance.exact)} chance; ${pc(cap16.exact)} with 16 pairs`),
     row('', 'RUN', 'Untrained encoders: where each regime starts', `good ${pc(s.untrained.good)} · masked ${pc(s.untrained.bad)} · next-token ${pc(s.untrained.nt)} mutual 10-NN`, 'exploratory', 'cy'),
     row('', 'RUN', 'The critique: same-regime seeds vs cross-modal residual', `text-good seed to seed ${f2(s.crossSeed['text-good'].residual)} · cross-modal ${f2(g.residual)}`, 'exploratory', 'cy'),

@@ -457,7 +457,7 @@ $('#cSweep').addEventListener('click', async () => {
     const gBeatsSplit = withZero.good.filter((p, i) => p.n > 0 && p.top1 > withZero.split[i].top1).length, pts = withZero.good.length - 1;
     const gBeatsCor = withZero.good.filter((p, i) => p.n > 0 && p.top1 > withZero.corrupt[i].top1).length;
     msg.textContent = `Sweep done in ${S.timings.sweepSec.toFixed(1)} s. At ${nAt} anchors: good ${pct(g)}, prefix→continuation ${pct(sp)}, two corruptions ${pct(co)}. Good views beat prefix→continuation at ${gBeatsSplit} of ${pts} anchor counts; they beat two corruptions at ${gBeatsCor} of ${pts}.` +
-      (gBeatsCor < pts / 2 ? ' On this pair of text encoders the corrupted copies did as well as or better than genuine second descriptions: two corruptions of one sentence share most of their words, a lexical shortcut that a text-only toy cannot rule out. It is a limit of the toy, not evidence against the paper.' : '');
+      (gBeatsCor < pts / 2 ? ' On this pair of text encoders the corrupted copies did as well as or better than genuine second descriptions: two corruptions of one sentence share most of their words, a lexical shortcut that a text-only test cannot rule out. It is a limit of this test, not evidence against the paper.' : '');
   } catch (err) { msg.textContent = 'Sweep failed: ' + String(err && err.message || err); }
   finally { btn.disabled = false; }
 });
@@ -469,8 +469,8 @@ function renderReach() {
   const r = {}; for (const m of MODES) r[m.key] = K.anchorsToReach(series[m.key], thr);
   const t = (v) => (v === null ? `not reached within ${N_POOL}` : String(v));
   let s = `Anchors needed to reach ${pct(thr, 0)} top-1 (${src}): good views ${t(r.good)} · prefix→continuation ${t(r.split)} · two corruptions ${t(r.corrupt)}.`;
-  if (r.good !== null && r.split !== null && r.good > 0) s += ` Prefix→continuation needed ${(r.split / r.good).toFixed(1)}× as many as good views at this level — a toy-scale number from your run, not comparable with the paper's 42× (different mechanism, tiny data).`;
-  else if (r.good !== null && r.split === null) s += ' Prefix→continuation never reached this level within the 72-pair pool at this scale (toy; not comparable with the paper\'s 42×).';
+  if (r.good !== null && r.split !== null && r.good > 0) s += ` Prefix→continuation needed ${(r.split / r.good).toFixed(1)}× as many as good views at this level — a number from your run at this pool size, not comparable with the paper's 42× (different mechanism, tiny data).`;
+  else if (r.good !== null && r.split === null) s += ' Prefix→continuation never reached this level within the 72-pair pool at this scale (not comparable with the paper\'s 42×).';
   box.textContent = s;
 }
 function renderChart() {

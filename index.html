@@ -321,7 +321,7 @@ body{overflow-wrap:break-word}
     <h2 class="claim reveal">Scored once. <b>Claims first.</b></h2>
     <div class="stats" id="receipts"><div class="stat"><div class="n"><span class="was">7.3%</span><span class="arrow">→</span><span class="now">16.0%</span></div><div class="lab"><b>Mutual 10-NN with the image encoder</b>, next-token vs good views, end of training, 3 seeds</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/sealed-run.json" rel="noopener">out/sealed-run.json</a></div>
 <div class="stat"><div class="n"><span class="was">0.94</span><span class="arrow">→</span><span class="now">0.77</span></div><div class="lab"><b>Residual after ONE rotation</b>, next-token vs good views (0 = the same up to a rotation, 1 = unrelated)</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/sealed-run.json" rel="noopener">out/sealed-run.json</a></div>
-<div class="stat"><div class="n"><span class="now">13.1×</span></div><div class="lab"><b>Fewer items</b> for good views to reach next-token's best alignment (7.3%, against 6.8% untrained). A toy-scale number, not the paper's 42×</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/sealed-run.json" rel="noopener">out/sealed-run.json</a></div>
+<div class="stat"><div class="n"><span class="now">13.1×</span></div><div class="lab"><b>Fewer items</b> for good views to reach next-token's best alignment (7.3%, against 6.8% untrained). At 1,800 scenes and 3,000 steps; not the paper's 42×</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/sealed-run.json" rel="noopener">out/sealed-run.json</a></div>
 <div class="stat long"><div class="n"><span class="now">1.3%</span> <span class="was">vs 0.3%</span></div><div class="lab"><b>The one-rotation captioner</b>: exact scene retrieved, rotation fitted on 300 pairs (chance beside it)</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/sealed-run.json" rel="noopener">out/sealed-run.json</a></div>
 <div class="stat"><div class="n"><span class="now">478/544</span></div><div class="lab"><b>Planted bugs caught</b> across all kernels; 0 survived, 66 reviewed as equivalent</div><a class="src" href="https://github.com/sjgant80-hub/platonic-stitch/blob/main/out/gate.json" rel="noopener">out/gate.json</a></div>
 <div class="stat"><div class="n"><span class="bad">245 = 245</span></div><div class="lab"><b>Our own negative.</b> In femto-cube round 7 the same rotation tied a plain vote</div><a class="src" href="https://sjgant80-hub.github.io/femto-cube/" rel="noopener">femto-cube</a></div></div>
@@ -334,7 +334,7 @@ body{overflow-wrap:break-word}
     <h2 class="claim reveal">Run, <b>or cited.</b> Never blurred.</h2>
     <div class="stack reveal" id="claimStack"><div class="srow"><div class="d">RUN</div><div class="nm"><b>S1 · good views align better than every other regime, in every seed</b><span>mutual 10-NN 16.0% vs 6.1% masked, 6.8% prefix, 7.3% next-token</span><span class="tag cy">passed</span></div></div>
 <div class="srow"><div class="d">RUN</div><div class="nm"><b>S2 · lower residual after one rotation, in every seed</b><span>0.77 vs 0.91 / 0.94 / 0.94</span><span class="tag cy">passed</span></div></div>
-<div class="srow"><div class="d">RUN</div><div class="nm"><b>S3 · at least 3× fewer items to reach next-token's alignment</b><span>13.1× to reach 7.3%; 188× against next-token's whole budget (toy scale)</span><span class="tag cy">passed</span></div></div>
+<div class="srow"><div class="d">RUN</div><div class="nm"><b>S3 · at least 3× fewer items to reach next-token's alignment</b><span>13.1× to reach 7.3%; 188× against next-token's whole budget (1,800 scenes, 3,000 steps)</span><span class="tag cy">passed</span></div></div>
 <div class="srow"><div class="d">RUN</div><div class="nm"><b>S4 · the one-rotation captioner is at least 3× chance</b><span>1.3% exact vs 0.3% chance; 1.0% with 16 pairs</span><span class="tag cy">passed</span></div></div>
 <div class="srow"><div class="d">RUN</div><div class="nm"><b>Untrained encoders: where each regime starts</b><span>good 6.8% · masked 6.8% · next-token 6.8% mutual 10-NN</span><span class="tag cy">exploratory</span></div></div>
 <div class="srow"><div class="d">RUN</div><div class="nm"><b>The critique: same-regime seeds vs cross-modal residual</b><span>text-good seed to seed 0.59 · cross-modal 0.77</span><span class="tag cy">exploratory</span></div></div>
@@ -364,11 +364,11 @@ body{overflow-wrap:break-word}
   <div id="trTable"></div>
   <div id="trRatio" class="status" role="status" aria-live="polite"></div>
   <div id="trShow" hidden>
-    <h3>Showcase 1 — a captioner made of one rotation</h3>
+    <h3>A captioner made of one rotation</h3>
     <p class="mut">One rotation, fitted on a few pairs, joins two encoders that never met: an image is rotated into text space and the nearest caption is read out.</p>
     <div class="row"><label for="capPairs" style="margin:0">Pairs used to fit the rotation:</label><select id="capPairs" style="width:auto"><option value="8">8</option><option value="16" selected>16</option><option value="64">64</option><option value="300">300</option></select><button id="btnCap" type="button" class="sec">Caption the test images</button></div>
     <div id="capOut"></div>
-    <h3>Showcase 2 — a rotation found with no pairs</h3>
+    <h3>A rotation found with no pairs</h3>
     <p class="mut">No pair finds this rotation; the true pairing only scores it afterwards. At this scale our compact method does not find it: in the sealed run R@1 stays at chance for every regime. The paper's pair-free result (cited) uses a stronger method on research-scale encoders.</p>
     <div class="row"><button id="btnPF" type="button" class="sec">Find the rotation with no pairs</button></div>
     <div id="pfOut" class="status" role="status" aria-live="polite"></div>
@@ -545,7 +545,7 @@ body{overflow-wrap:break-word}
     <details class="honest wide" id="start"><summary>Start here (about two minutes)</summary><div class="in"><ol class="steps">
     <li><strong>Press “Train the paper's encoders” in the JEPA lab.</strong> Pick Quick, Standard or Full. A worker trains an image JEPA, then four text encoders, on your WebGPU chip (or your CPU if there is none). Curves draw live.</li>
     <li><strong>Read the two charts.</strong> Mutual 10-NN (fits nothing) and the residual after one rotation: the good-view text encoder should climb above the others, and its residual fall. The line under the charts says how many items each regime needs.</li>
-    <li><strong>Press the showcases.</strong> A captioner from one rotation fitted on a handful of pairs; a rotation found with none.</li>
+    <li><strong>Press the captioner and pair-free buttons.</strong> A captioner from one rotation fitted on a handful of pairs; a rotation found with none.</li>
     <li><strong>Train on your own text.</strong> Paste descriptions (two or more per item), press Train, read your held-out scores, search your items, download the encoder.</li>
     <li><strong>Build a bridge.</strong> Load two pretrained encoders, paste your pairs, read the before/after on your held-out pairs, download the bridge file.</li>
     <li><strong>Compare with the sealed run</strong> recorded with this build: three seeds, a world seed never touched during development, claims written before it was scored.</li>
@@ -570,7 +570,7 @@ body{overflow-wrap:break-word}
       <h3>Training, alignment and bridging — real numbers from your browser</h3>
       <ol>
         <li><strong>The JEPA lab.</strong> An image JEPA and a text JEPA are trained <em>from scratch</em>, separately, with the paper's objective (LeJEPA: invariance to the mean of the views plus SIGReg), on a procedural world of 1,800 scenes rendered as pictures and as captions. Text is trained three more ways — masked spans, prefix→continuation, and a next-token model. You watch how well each text encoder ends up aligned with the image encoder, against the number of items it has seen.</li>
-        <li><strong>The one-rotation showcases.</strong> A captioner (image → nearest caption) built from <em>one</em> learned rotation, and a rotation found with <em>no pairs at all</em>.</li>
+        <li><strong>The one-rotation captioner and pair-free rotation.</strong> A captioner (image → nearest caption) built from <em>one</em> learned rotation, and a rotation found with <em>no pairs at all</em>.</li>
         <li><strong>Train on your own data.</strong> Paste your own descriptions; a text encoder is trained from scratch on them, scored on items it never saw, and exported.</li>
         <li><strong>The bridge builder.</strong> Two pretrained encoders, one rotation from your pairs, scored on your held-out pairs, exported as a file.</li>
       </ol>
@@ -585,7 +585,7 @@ body{overflow-wrap:break-word}
         <li>A <strong>scaling law of alignment</strong> predicts unseen runs within seed noise (from 145k captions to the texts of 940M web images).</li>
         <li>One rotation turns separately trained encoders into an image captioner (<strong>CIDEr .838</strong> on COCO); with no pairs, <strong>64%</strong> top-5 on ImageNet-100 against ≤56% for language models up to 8B.</li>
       </ul>
-      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. The toy-scale analogue of the 42× is measured live below and is not that number.</p>
+      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. The analogue of the 42× at 1,800 scenes and 3,000 steps is measured live below and is not that number.</p>
     </div>
   </div></div></details>
     <details class="honest wide" id="how"><summary>How it works (step by step, with a real run)</summary><div class="in"><h3>Training: two encoders that never meet</h3>
@@ -694,7 +694,7 @@ body{overflow-wrap:break-word}
     <li><strong>The orbit-level failure, tested directly.</strong> If minimisers were free to be orthogonal, two independently trained encoders of the same regime and modality would show residuals near 1 after their best rotation. The sealed run measures this seed-to-seed, for every regime, next to the cross-modal residual.</li>
     <li><strong>The pair-count claim.</strong> “k pairs fix the continuous gauge; fewer leave it free” is testable: the pairs-needed curve shows R@1 against the number of pairs fitted, with its knee near the whitened dimension.</li>
     <li><strong>The ordering.</strong> Good views against bad views and next-token, with identical data and architecture, is exactly the controlled comparison the note calls evidence about positive-pair quality. We report it with the untrained baseline alongside, so you can see how much each regime lifts alignment above random weights.</li>
-    <li><strong>The 42× figure.</strong> The note flags the paper's single-checkpoint comparison as confounded by repeated data and sample definitions. Our toy-scale ratio is computed over a full curve of checkpoints, and under two definitions of “sample” (training items, and captions read).</li>
+    <li><strong>The 42× figure.</strong> The note flags the paper's single-checkpoint comparison as confounded by repeated data and sample definitions. Our ratio (1,800 scenes, 3,000 steps) is computed over a full curve of checkpoints, and under two definitions of “sample” (training items, and captions read).</li>
   </ul>
   <div id="critiqueData" aria-live="polite"></div></div></details>
     <details class="honest wide" id="negative"><summary>Our own earlier negative (femto-cube, round 7)</summary><div class="in"><div class="verdict red">
@@ -710,7 +710,7 @@ body{overflow-wrap:break-word}
     <tr><th scope="row">Alignment</th><td>Mutual k-NN, whitening, one-rotation reports, pair curves, the one-rotation captioner, the pair-free rotation.</td><td><code>src/align.mjs</code>, <code>src/analysis.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
     <tr><th scope="row">Kernel</th><td>Dot/cosine, Jacobi eigensolver, PCA, orthogonal Procrustes, linear CKA, retrieval scoring, views, curve sweeps.</td><td><code>src/kernel.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
     <tr><th scope="row">Cost organ</th><td>Cost-case arithmetic from the buyer's own inputs.</td><td><code>src/brochure.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Worker + lab UI</th><td>A Web Worker trains off the main thread (WebGPU if present); live charts, showcases, your-data trainer, bridge builder with export/import.</td><td><code>page/lab.js</code>, <code>page/own.js</code>, <code>page/app.js</code></td><td>UI gate (no dead controls, vars, links; a11y)</td></tr>
+    <tr><th scope="row">Worker + lab UI</th><td>A Web Worker trains off the main thread (WebGPU if present); live charts, captioner, pair-free rotation, your-data trainer, bridge builder with export/import.</td><td><code>page/lab.js</code>, <code>page/own.js</code>, <code>page/app.js</code></td><td>UI gate (no dead controls, vars, links; a11y)</td></tr>
     <tr><th scope="row">Sealed run</th><td>Design, kernel hashes and claims committed first; 3 seeds on a fresh world seed trained in Node from the same kernel; scored by one script.</td><td><code>scripts/sealed-*.mjs</code>, <code>CLAIMS.md</code>, <code>SEAL.json</code>, <code>out/sealed-run.json</code></td><td>hashes embedded and shown</td></tr>
     <tr><th scope="row">PWA shell</th><td>Service worker caches page, library and wasm; encoder weights are cached by transformers.js.</td><td><code>sw.js</code></td><td>live-checked</td></tr>
     <tr><th scope="row">Build fixpoint</th><td><code>index.html</code> is generated; a test rebuilds it byte-for-byte and checks every embedded source equals its file.</td><td><code>scripts/build.mjs</code></td><td><span class="tag pass">CI</span></td></tr>
@@ -768,7 +768,7 @@ const hits = nearest(toBrotated(model, [vecFromB])[0], toA(model, indexVecsFromA
   <h3>Risks, answered straight</h3>
   <ul>
     <li><strong>“Does it work on my data?”</strong> Only your items can say, and the page scores on held-out ones. That is why the go/no-go test is week 1.</li>
-    <li><strong>“Does the paper's 42× apply to me?”</strong> That figure belongs to research-scale training of JEPAs. The page measures its own toy-scale ratio live and labels it as such.</li>
+    <li><strong>“Does the paper's 42× apply to me?”</strong> That figure belongs to research-scale training of JEPAs. The page measures its own ratio live, at the scale it ran, and labels it with that scale.</li>
     <li><strong>“Is the theory settled?”</strong> A published critique argues the proof is vacuous in its idealised limit; it is summarised above with the measurements that bear on it. The practical results here do not depend on the theorem: every score is measured on held-out items.</li>
     <li><strong>“Won't tiny models just add up to a big one?”</strong> No — our femto-cube test says exactly that (above, in red).</li>
     <li><strong>“What if two encoders really disagree?”</strong> Then the before/after gap is small, the controls show it, and you have saved the integration cost.</li>
@@ -2733,7 +2733,7 @@ $('#cSweep').addEventListener('click', async () => {
     const gBeatsSplit = withZero.good.filter((p, i) => p.n > 0 && p.top1 > withZero.split[i].top1).length, pts = withZero.good.length - 1;
     const gBeatsCor = withZero.good.filter((p, i) => p.n > 0 && p.top1 > withZero.corrupt[i].top1).length;
     msg.textContent = `Sweep done in ${S.timings.sweepSec.toFixed(1)} s. At ${nAt} anchors: good ${pct(g)}, prefix→continuation ${pct(sp)}, two corruptions ${pct(co)}. Good views beat prefix→continuation at ${gBeatsSplit} of ${pts} anchor counts; they beat two corruptions at ${gBeatsCor} of ${pts}.` +
-      (gBeatsCor < pts / 2 ? ' On this pair of text encoders the corrupted copies did as well as or better than genuine second descriptions: two corruptions of one sentence share most of their words, a lexical shortcut that a text-only toy cannot rule out. It is a limit of the toy, not evidence against the paper.' : '');
+      (gBeatsCor < pts / 2 ? ' On this pair of text encoders the corrupted copies did as well as or better than genuine second descriptions: two corruptions of one sentence share most of their words, a lexical shortcut that a text-only test cannot rule out. It is a limit of this test, not evidence against the paper.' : '');
   } catch (err) { msg.textContent = 'Sweep failed: ' + String(err && err.message || err); }
   finally { btn.disabled = false; }
 });
@@ -2745,8 +2745,8 @@ function renderReach() {
   const r = {}; for (const m of MODES) r[m.key] = K.anchorsToReach(series[m.key], thr);
   const t = (v) => (v === null ? `not reached within ${N_POOL}` : String(v));
   let s = `Anchors needed to reach ${pct(thr, 0)} top-1 (${src}): good views ${t(r.good)} · prefix→continuation ${t(r.split)} · two corruptions ${t(r.corrupt)}.`;
-  if (r.good !== null && r.split !== null && r.good > 0) s += ` Prefix→continuation needed ${(r.split / r.good).toFixed(1)}× as many as good views at this level — a toy-scale number from your run, not comparable with the paper's 42× (different mechanism, tiny data).`;
-  else if (r.good !== null && r.split === null) s += ' Prefix→continuation never reached this level within the 72-pair pool at this scale (toy; not comparable with the paper\'s 42×).';
+  if (r.good !== null && r.split !== null && r.good > 0) s += ` Prefix→continuation needed ${(r.split / r.good).toFixed(1)}× as many as good views at this level — a number from your run at this pool size, not comparable with the paper's 42× (different mechanism, tiny data).`;
+  else if (r.good !== null && r.split === null) s += ' Prefix→continuation never reached this level within the 72-pair pool at this scale (not comparable with the paper\'s 42×).';
   box.textContent = s;
 }
 function renderChart() {
@@ -3122,7 +3122,7 @@ async function startLab() {
       if (done.stopped) break;
     }
     await Promise.all(['good', 'bad', 'prefix', 'nt'].map((r) => liveCurve(r)));
-    $('#trStatus').textContent = 'Training finished. Scroll for the showcases: a captioner and a pair-free rotation made from the encoders you just trained.';
+    $('#trStatus').textContent = 'Training finished. Scroll down for a captioner and a pair-free rotation made from the encoders you just trained.';
     renderLabCharts(); $('#trShow').hidden = false; $('#btnCap').click();
   } catch (err) { $('#trStatus').textContent = 'Training failed: ' + String(err && err.message || err); }
   finally { LAB.running = false; $('#trStart').disabled = false; $('#trStop').disabled = true; }
@@ -3130,7 +3130,7 @@ async function startLab() {
 $('#trStart').addEventListener('click', startLab);
 $('#trStop').addEventListener('click', () => { stopJobs(); $('#trStatus').textContent = 'Stopping after the current step…'; });
 
-// ---------------------------------------------------------------- showcases: the one-rotation captioner and the pair-free rotation
+// ---------------------------------------------------------------- the one-rotation captioner and the pair-free rotation
 function pngOf(px) { const c = document.createElement('canvas'); c.width = c.height = LW.IMG; const g = c.getContext('2d'), im = g.createImageData(LW.IMG, LW.IMG); for (let i = 0; i < LW.IMG * LW.IMG; i++) { im.data[i * 4] = px[i * 3] * 255; im.data[i * 4 + 1] = px[i * 3 + 1] * 255; im.data[i * 4 + 2] = px[i * 3 + 2] * 255; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); c.className = 'pix'; c.setAttribute('role', 'img'); return c; }
 $('#btnCap').addEventListener('click', async () => {
   const im = LAB.runs['image-good']?.final, W_ = LAB.world; if (!im || !W_) return;
@@ -3220,7 +3220,7 @@ function renderSealed() {
   out.push(el('p', { class: 'mut', text: `Chance for mutual 10-NN is ${pctN(10 / (rec.config.nTest - 1))}; residual 1 means unrelated, 0 means identical up to the rotation. Untrained text encoders already sit near the chance floor, so the lift above it is what training bought.` }));
   out.push(el('h4', { text: 'Residual after ONE rotation, by number of kept dimensions k' }));
   const ks = rec.config.kReport; out.push(tableOf('Residual by k', ['Text regime', ...ks.map((k) => 'k = ' + k)], regs.map((r) => [RNAME[r], ...ks.map((k) => pctN(last(r).residualByK[k]))])));
-  out.push(el('h4', { text: 'How many items each regime needs (toy-scale analogue of the paper’s sample-efficiency claim)' }));
+  out.push(el('h4', { text: 'How many items each regime needs (1,800-scene analogue of the paper’s sample-efficiency claim)' }));
   out.push(tableOf('Items to reach where each regime ends', ['Slower regime', 'Where it ends (mutual 10-NN)', 'Untrained', 'Items it first needed', 'Good views needed', 'Factor', 'Against its whole budget'], ['nt', 'prefix', 'bad'].map((r) => {
     const q = rec.sampleRatio[r], f = LS.samplesToReach(gc, q.level), lift = q.level - rec.untrained[r];
     if (q.bound === 'atMost' || lift <= 0) return [RNAME[r], pctN(q.level), pctN(rec.untrained[r]), '—', '—', 'n/a: it ends at or below the untrained floor', '—'];
@@ -3231,7 +3231,7 @@ function renderSealed() {
     out.push(el('p', { text: hit ? `Read the other way: the best mutual 10-NN any other regime reaches at any checkpoint of its ${budget} items is ${pctN(top)}; good views are already above that at ${hit.samples} items (${pctN(hit.mutual)}), so the others need at least ${(budget / hit.samples).toFixed(0)}× more items than good views to get there.` : `No good-view checkpoint exceeds the best of the other regimes (${pctN(top)}).` })); }
   out.push(el('h4', { text: 'The two-by-two: image regime × text regime (mutual 10-NN / residual k = 8)' }));
   out.push(tableOf('Image regime against text regime', ['', ...regs.map((r) => RNAME[r].split(' (')[0])], ['good', 'bad'].map((im) => ['Image encoder: ' + (im === 'good' ? 'good views (two renders)' : 'bad views (two corruptions)'), ...regs.map((tx) => { const q = rec.final['image-' + im + '|text-' + tx]; return pctN(q.mutual) + ' / ' + pctN(q.residual); })])));
-  out.push(el('h4', { text: 'Showcase: one rotation as a captioner, and a rotation with no pairs' }));
+  out.push(el('h4', { text: 'One rotation as a captioner, and a rotation with no pairs' }));
   out.push(tableOf('Captioner and pair-free', ['Text regime', 'Exact scene @ 16 pairs', 'Exact scene @ ' + rec.config.nVal + ' pairs', 'Share of 5 attributes right @ ' + rec.config.nVal, 'Pair-free R@1', 'Pair-free residual'], regs.map((r) => { const a = rec.captioner['text-' + r + '|pairs-16'], b = rec.captioner['text-' + r + '|pairs-' + rec.config.nVal], pf = rec.pairFree['text-' + r]; return [RNAME[r], pctN(a.exact), pctN(b.exact), pctN(b.attr, 2), pctN(pf.r1), pctN(pf.residual)]; })));
   out.push(el('p', { class: 'mut', text: `Chance: exact scene ${pctN(rec.captionerChance.exact)}, pair-free R@1 ${pctN(rec.pairFreeChance.r1)}. The pair-free method here is our compact geometric stand-in, not the one the paper cites.` }));
   out.push(el('h4', { text: 'Rotation fitted on n pairs (R@1, good views vs next-token)' }));

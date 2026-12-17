@@ -60,11 +60,11 @@
   <div id="trTable"></div>
   <div id="trRatio" class="status" role="status" aria-live="polite"></div>
   <div id="trShow" hidden>
-    <h3>Showcase 1 — a captioner made of one rotation</h3>
+    <h3>A captioner made of one rotation</h3>
     <p class="mut">One rotation, fitted on a few pairs, joins two encoders that never met: an image is rotated into text space and the nearest caption is read out.</p>
     <div class="row"><label for="capPairs" style="margin:0">Pairs used to fit the rotation:</label><select id="capPairs" style="width:auto"><option value="8">8</option><option value="16" selected>16</option><option value="64">64</option><option value="300">300</option></select><button id="btnCap" type="button" class="sec">Caption the test images</button></div>
     <div id="capOut"></div>
-    <h3>Showcase 2 — a rotation found with no pairs</h3>
+    <h3>A rotation found with no pairs</h3>
     <p class="mut">No pair finds this rotation; the true pairing only scores it afterwards. At this scale our compact method does not find it: in the sealed run R@1 stays at chance for every regime. The paper's pair-free result (cited) uses a stronger method on research-scale encoders.</p>
     <div class="row"><button id="btnPF" type="button" class="sec">Find the rotation with no pairs</button></div>
     <div id="pfOut" class="status" role="status" aria-live="polite"></div>
@@ -241,7 +241,7 @@
     <details class="honest wide" id="start"><summary>Start here (about two minutes)</summary><div class="in"><ol class="steps">
     <li><strong>Press “Train the paper's encoders” in the JEPA lab.</strong> Pick Quick, Standard or Full. A worker trains an image JEPA, then four text encoders, on your WebGPU chip (or your CPU if there is none). Curves draw live.</li>
     <li><strong>Read the two charts.</strong> Mutual 10-NN (fits nothing) and the residual after one rotation: the good-view text encoder should climb above the others, and its residual fall. The line under the charts says how many items each regime needs.</li>
-    <li><strong>Press the showcases.</strong> A captioner from one rotation fitted on a handful of pairs; a rotation found with none.</li>
+    <li><strong>Press the captioner and pair-free buttons.</strong> A captioner from one rotation fitted on a handful of pairs; a rotation found with none.</li>
     <li><strong>Train on your own text.</strong> Paste descriptions (two or more per item), press Train, read your held-out scores, search your items, download the encoder.</li>
     <li><strong>Build a bridge.</strong> Load two pretrained encoders, paste your pairs, read the before/after on your held-out pairs, download the bridge file.</li>
     <li><strong>Compare with the sealed run</strong> recorded with this build: three seeds, a world seed never touched during development, claims written before it was scored.</li>
@@ -266,7 +266,7 @@
       <h3>Training, alignment and bridging — real numbers from your browser</h3>
       <ol>
         <li><strong>The JEPA lab.</strong> An image JEPA and a text JEPA are trained <em>from scratch</em>, separately, with the paper's objective (LeJEPA: invariance to the mean of the views plus SIGReg), on a procedural world of 1,800 scenes rendered as pictures and as captions. Text is trained three more ways — masked spans, prefix→continuation, and a next-token model. You watch how well each text encoder ends up aligned with the image encoder, against the number of items it has seen.</li>
-        <li><strong>The one-rotation showcases.</strong> A captioner (image → nearest caption) built from <em>one</em> learned rotation, and a rotation found with <em>no pairs at all</em>.</li>
+        <li><strong>The one-rotation captioner and pair-free rotation.</strong> A captioner (image → nearest caption) built from <em>one</em> learned rotation, and a rotation found with <em>no pairs at all</em>.</li>
         <li><strong>Train on your own data.</strong> Paste your own descriptions; a text encoder is trained from scratch on them, scored on items it never saw, and exported.</li>
         <li><strong>The bridge builder.</strong> Two pretrained encoders, one rotation from your pairs, scored on your held-out pairs, exported as a file.</li>
       </ol>
@@ -281,7 +281,7 @@
         <li>A <strong>scaling law of alignment</strong> predicts unseen runs within seed noise (from 145k captions to the texts of 940M web images).</li>
         <li>One rotation turns separately trained encoders into an image captioner (<strong>CIDEr .838</strong> on COCO); with no pairs, <strong>64%</strong> top-5 on ImageNet-100 against ≤56% for language models up to 8B.</li>
       </ul>
-      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. The toy-scale analogue of the 42× is measured live below and is not that number.</p>
+      <p class="mut">Source: the paper's abstract, <a href="https://arxiv.org/abs/2610.39302" rel="noopener">arxiv.org/abs/2610.39302</a>. The analogue of the 42× at 1,800 scenes and 3,000 steps is measured live below and is not that number.</p>
     </div>
   </div></div></details>
     <details class="honest wide" id="how"><summary>How it works (step by step, with a real run)</summary><div class="in"><h3>Training: two encoders that never meet</h3>
@@ -390,7 +390,7 @@
     <li><strong>The orbit-level failure, tested directly.</strong> If minimisers were free to be orthogonal, two independently trained encoders of the same regime and modality would show residuals near 1 after their best rotation. The sealed run measures this seed-to-seed, for every regime, next to the cross-modal residual.</li>
     <li><strong>The pair-count claim.</strong> “k pairs fix the continuous gauge; fewer leave it free” is testable: the pairs-needed curve shows R@1 against the number of pairs fitted, with its knee near the whitened dimension.</li>
     <li><strong>The ordering.</strong> Good views against bad views and next-token, with identical data and architecture, is exactly the controlled comparison the note calls evidence about positive-pair quality. We report it with the untrained baseline alongside, so you can see how much each regime lifts alignment above random weights.</li>
-    <li><strong>The 42× figure.</strong> The note flags the paper's single-checkpoint comparison as confounded by repeated data and sample definitions. Our toy-scale ratio is computed over a full curve of checkpoints, and under two definitions of “sample” (training items, and captions read).</li>
+    <li><strong>The 42× figure.</strong> The note flags the paper's single-checkpoint comparison as confounded by repeated data and sample definitions. Our ratio (1,800 scenes, 3,000 steps) is computed over a full curve of checkpoints, and under two definitions of “sample” (training items, and captions read).</li>
   </ul>
   <div id="critiqueData" aria-live="polite"></div></div></details>
     <details class="honest wide" id="negative"><summary>Our own earlier negative (femto-cube, round 7)</summary><div class="in"><div class="verdict red">
@@ -406,7 +406,7 @@
     <tr><th scope="row">Alignment</th><td>Mutual k-NN, whitening, one-rotation reports, pair curves, the one-rotation captioner, the pair-free rotation.</td><td><code>src/align.mjs</code>, <code>src/analysis.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
     <tr><th scope="row">Kernel</th><td>Dot/cosine, Jacobi eigensolver, PCA, orthogonal Procrustes, linear CKA, retrieval scoring, views, curve sweeps.</td><td><code>src/kernel.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
     <tr><th scope="row">Cost organ</th><td>Cost-case arithmetic from the buyer's own inputs.</td><td><code>src/brochure.mjs</code></td><td><span class="tag pass">mutation + fuzz</span></td></tr>
-    <tr><th scope="row">Worker + lab UI</th><td>A Web Worker trains off the main thread (WebGPU if present); live charts, showcases, your-data trainer, bridge builder with export/import.</td><td><code>page/lab.js</code>, <code>page/own.js</code>, <code>page/app.js</code></td><td>UI gate (no dead controls, vars, links; a11y)</td></tr>
+    <tr><th scope="row">Worker + lab UI</th><td>A Web Worker trains off the main thread (WebGPU if present); live charts, captioner, pair-free rotation, your-data trainer, bridge builder with export/import.</td><td><code>page/lab.js</code>, <code>page/own.js</code>, <code>page/app.js</code></td><td>UI gate (no dead controls, vars, links; a11y)</td></tr>
     <tr><th scope="row">Sealed run</th><td>Design, kernel hashes and claims committed first; 3 seeds on a fresh world seed trained in Node from the same kernel; scored by one script.</td><td><code>scripts/sealed-*.mjs</code>, <code>CLAIMS.md</code>, <code>SEAL.json</code>, <code>out/sealed-run.json</code></td><td>hashes embedded and shown</td></tr>
     <tr><th scope="row">PWA shell</th><td>Service worker caches page, library and wasm; encoder weights are cached by transformers.js.</td><td><code>sw.js</code></td><td>live-checked</td></tr>
     <tr><th scope="row">Build fixpoint</th><td><code>index.html</code> is generated; a test rebuilds it byte-for-byte and checks every embedded source equals its file.</td><td><code>scripts/build.mjs</code></td><td><span class="tag pass">CI</span></td></tr>
@@ -464,7 +464,7 @@ const hits = nearest(toBrotated(model, [vecFromB])[0], toA(model, indexVecsFromA
   <h3>Risks, answered straight</h3>
   <ul>
     <li><strong>“Does it work on my data?”</strong> Only your items can say, and the page scores on held-out ones. That is why the go/no-go test is week 1.</li>
-    <li><strong>“Does the paper's 42× apply to me?”</strong> That figure belongs to research-scale training of JEPAs. The page measures its own toy-scale ratio live and labels it as such.</li>
+    <li><strong>“Does the paper's 42× apply to me?”</strong> That figure belongs to research-scale training of JEPAs. The page measures its own ratio live, at the scale it ran, and labels it with that scale.</li>
     <li><strong>“Is the theory settled?”</strong> A published critique argues the proof is vacuous in its idealised limit; it is summarised above with the measurements that bear on it. The practical results here do not depend on the theorem: every score is measured on held-out items.</li>
     <li><strong>“Won't tiny models just add up to a big one?”</strong> No — our femto-cube test says exactly that (above, in red).</li>
     <li><strong>“What if two encoders really disagree?”</strong> Then the before/after gap is small, the controls show it, and you have saved the integration cost.</li>
