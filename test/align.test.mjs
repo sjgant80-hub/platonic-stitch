@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mulberry32, matmul } from '../src/kernel.mjs';
+import { mulberry32, matmul, pcaFit, dot } from '../src/kernel.mjs';
 import { randn } from '../src/nn.mjs';
 import * as A from '../src/align.mjs';
 import * as W from '../src/world.mjs';
@@ -152,4 +152,53 @@ test('pairCurve / pairFreeScore refuse each defect on its own', () => {
   assert.deepEqual(A.pairFreeScore(f(X), f(Y), f(X), f(Y.slice(1)), d, d, d), nope);
   assert.deepEqual(A.pairFreeScore(f(X), f(Y), f(X), f(Y), d, d, 0), nope);
   assert.equal(A.pairFreeScore(f(X), f(Y), f(X.slice(0, 5)), f(Y.slice(0, 5)), d, d, d, { iters: 2 }).k, d);       // exactly 5 test rows is enough
+});
+
+test('mutualKNN: two items are each other\'s only neighbour', () => {
+  assert.equal(A.mutualKNN([[1, 0], [0, 1]], [[0, 1], [1, 0]]), 1);
+  assert.equal(A.mutualKNN([[1, 0]], [[0, 1]]), 0);
+});
+test('pairCurve and pairFreeScore work on a single kept axis, and pairCurve on a single pair', () => {
+  const d = 4, X = cloud(40, d, 71), Y = matmul(X, randRot(d, 72)), f = flat, ok = [f(X), f(Y), f(X), f(Y), d, d];
+  const one = A.pairCurve(...ok, 1, [1, 3]);
+  assert.deepEqual(one.map((p) => p.n), [1, 3]);
+  assert.ok(A.pairCurve(...ok, d, [1, 2]).length === 2, 'a single pair still fixes one rotation');
+  assert.equal(A.pairFreeScore(...ok, 1, { iters: 2 }).k, 1);
+});
+test('covPca: through the covariance it is the same PCA as the Gram route, for tall data; wide or malformed data go to the Gram route untouched', () => {
+  const X = cloud(60, 5, 81, 1).map((r, i) => r.map((v, j) => v * (j + 1) + Math.sin(i)));
+  for (const k of [1, 3, 5, 9]) {
+    const a = A.covPca(X, k), b = pcaFit(X, k);
+    assert.equal(a.components.length, b.components.length); assert.equal(a.variance.length, b.variance.length);
+    a.components.forEach((c, i) => { near(Math.abs(dot(c, b.components[i])), 1, 1e-9, 'axis ' + i); near(a.variance[i], b.variance[i], 1e-9, 'variance ' + i); });
+    a.mean.forEach((m, j) => near(m, b.mean[j], 1e-12));
+  }
+  const square = cloud(5, 5, 82), wide = cloud(4, 9, 83), ragged = [[1, 2], [3], [4, 5]], nan = [[1, NaN], [2, 3], [4, 5]];
+  for (const bad of [square, wide, ragged, nan, null, [], [[]], [[], []], [[1], [1], [1]], 'abc', 7]) assert.deepEqual(A.covPca(bad, 3), pcaFit(bad, 3));
+  for (const k of [0, -1, 1.5, NaN]) assert.deepEqual(A.covPca(X, k), pcaFit(X, k));
+  assert.deepEqual(A.covPca([[1], [1], [1]], 1), pcaFit([[1], [1], [1]], 1));
+  const flatRank = X.map((r) => [r[0], 2 * r[0], 0]);
+  assert.equal(A.covPca(flatRank, 3).components.length, 1, 'rank-one data keeps one axis');
+  assert.deepEqual(A.whitener(X, 3).sd, A.covPca(X, 3).variance.map(Math.sqrt));
+});
+test('argmax and argmin: the first of equal candidates wins, and a NaN never wins', () => {
+  const U = [[0, 1], [1, 0], [1, 0], [0.5, 0.5]];
+  const cap = A.retrievalCaptioner(flat([[1, 0], [0, 1], [-1, 0], [0, -1], [0.5, 0.5], [-0.5, 0.5]]), flat([[1, 0], [0, 1], [-1, 0], [0, -1], [0.5, 0.5], [-0.5, 0.5]]), flat([[1, 0]]), flat(U), 2, 2, 2, [0, 1, 2, 3], [1], 6);
+  assert.deepEqual(cap.hits, [1], 'two identical pool rows: the first (index 1) is returned, not the second');
+  const XA = [[0, 0], [1, 0], [0, 1], [1, 1], [5, 5]], same = A.pairFreeRotation(XA, XA, { iters: 1 });
+  assert.equal(same.match.length, 5);
+  assert.deepEqual(A.pairFreeRotation(XA, XA, { iters: 0 }).Q, [], 'zero alternations leave no rotation');
+  assert.ok(A.pairFreeRotation(XA, XA, { iters: 1 }).Q.length === 2);
+  assert.ok(A.pairFreeRotation(XA, XA, { iters: 0.5 }).Q.length === 2, 'a fractional count rounds up');
+  assert.deepEqual(A.pairFreeRotation(XA, XA, { iters: NaN }).Q, []);
+});
+
+test('a pairing that disagrees in length is refused even when the longer side could still be cut to size', () => {
+  const d = 4, X = cloud(40, d, 91), Y = matmul(X, randRot(d, 92)), f = flat, nope = { r1: 0, r5: 0, residual: 1, k: 0 }, Yl = Y.concat(Y.slice(0, 1));
+  assert.deepEqual(A.pairFreeScore(f(X), f(Yl), f(X), f(Y), d, d, d), nope);
+  assert.deepEqual(A.pairFreeScore(f(X), f(Y), f(X), f(Yl), d, d, d), nope);
+  assert.deepEqual(A.pairCurve(f(X), f(Yl), f(X), f(Y), d, d, d, [4]), []);
+  assert.deepEqual(A.pairCurve(f(X), f(Y), f(X), f(Yl), d, d, d, [4]), []);
+  assert.equal(A.rotationReport(f(X), f(Yl), f(X), f(Y), d, d, d).k, 0);
+  assert.equal(A.rotationReport(f(X), f(Y), f(X), f(Yl), d, d, d).k, 0);
 });

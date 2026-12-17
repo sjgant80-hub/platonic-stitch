@@ -26,26 +26,31 @@ export async function makeGpuBackend() {
   const device = await adapter.requestDevice();
   const module = device.createShaderModule({ code: WGSL });
   const pipeline = device.createComputePipeline({ layout: 'auto', compute: { module, entryPoint: 'main' } });
-  const U = GPUBufferUsage;
-  const upload = (arr, usage) => { const b = device.createBuffer({ size: Math.max(16, arr.byteLength), usage, mappedAtCreation: true }); new Float32Array(b.getMappedRange()).set(arr); b.unmap(); return b; };
+  const U = GPUBufferUsage, pool = new Map();
+  // buffers are pooled by (usage, rounded size): a training step repeats the same few shapes thousands of times
+  const take = (bytes, usage) => { const size = Math.max(256, Math.ceil(bytes / 256) * 256), k = usage + ':' + size, l = pool.get(k); return { size, k, buf: l && l.length ? l.pop() : device.createBuffer({ size, usage }) }; };
+  const give = (h) => { if (!pool.has(h.k)) pool.set(h.k, []); pool.get(h.k).push(h.buf); };
+  const dimsArr = new Uint32Array(8);
   const be = {
     name: 'webgpu',
     async gemm(A, B, M, K, N, tA = false, tB = false) {
-      const bA = upload(A, U.STORAGE), bB = upload(B, U.STORAGE);
-      const bytes = M * N * 4, bC = device.createBuffer({ size: Math.max(16, bytes), usage: U.STORAGE | U.COPY_SRC }), bR = device.createBuffer({ size: Math.max(16, bytes), usage: U.MAP_READ | U.COPY_DST });
-      const dims = new Uint32Array([M, K, N, tA ? 1 : 0, tB ? 1 : 0, 0, 0, 0]);
-      const bD = device.createBuffer({ size: 32, usage: U.UNIFORM | U.COPY_DST, mappedAtCreation: true }); new Uint32Array(bD.getMappedRange()).set(dims); bD.unmap();
-      const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: bA } }, { binding: 1, resource: { buffer: bB } }, { binding: 2, resource: { buffer: bC } }, { binding: 3, resource: { buffer: bD } }] });
+      const bytes = M * N * 4;
+      const hA = take(A.byteLength, U.STORAGE | U.COPY_DST), hB = take(B.byteLength, U.STORAGE | U.COPY_DST), hC = take(bytes, U.STORAGE | U.COPY_SRC), hR = take(bytes, U.MAP_READ | U.COPY_DST), hD = take(32, U.UNIFORM | U.COPY_DST);
+      device.queue.writeBuffer(hA.buf, 0, A); device.queue.writeBuffer(hB.buf, 0, B);
+      dimsArr.set([M, K, N, tA ? 1 : 0, tB ? 1 : 0, 0, 0, 0]); device.queue.writeBuffer(hD.buf, 0, dimsArr);
+      const bind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: hA.buf } }, { binding: 1, resource: { buffer: hB.buf } }, { binding: 2, resource: { buffer: hC.buf } }, { binding: 3, resource: { buffer: hD.buf } }] });
       const enc = device.createCommandEncoder(), pass = enc.beginComputePass();
       pass.setPipeline(pipeline); pass.setBindGroup(0, bind); pass.dispatchWorkgroups(Math.ceil(N / 8), Math.ceil(M / 8)); pass.end();
-      enc.copyBufferToBuffer(bC, 0, bR, 0, bytes); device.queue.submit([enc.finish()]);
-      await bR.mapAsync(GPUMapMode.READ);
-      const out = new Float32Array(bR.getMappedRange().slice(0, bytes)); bR.unmap();
-      for (const b of [bA, bB, bC, bR, bD]) b.destroy();
+      enc.copyBufferToBuffer(hC.buf, 0, hR.buf, 0, bytes); device.queue.submit([enc.finish()]);
+      await hR.buf.mapAsync(GPUMapMode.READ, 0, bytes);
+      const out = new Float32Array(hR.buf.getMappedRange(0, bytes).slice(0)); hR.buf.unmap();
+      for (const h of [hA, hB, hC, hR, hD]) give(h);
       return out;
     },
     device,
   };
+  // a failing GPU is fatal to a run: the kernels return null on malformed input but let an error marked fatal through
+  const rawGemm = be.gemm; be.gemm = async (...args) => { try { return await rawGemm.apply(be, args); } catch (e) { if (e && typeof e === 'object') e.fatal = true; throw e; } };
   // self-test: the GPU must agree with a tiny CPU product before we trust it with training
   const t = await be.gemm(Float32Array.from([1, 2, 3, 4]), Float32Array.from([5, 6, 7, 8]), 2, 2, 2, false, false);
   if (Math.abs(t[0] - 19) > 1e-4 || Math.abs(t[3] - 50) > 1e-4) return null;

@@ -1,6 +1,6 @@
 // platonic-stitch service worker — offline shell. Page + library are cached on first load; encoder weights are cached by
 // transformers.js itself (Cache Storage), so after one online visit the whole lab runs offline.
-const VERSION = 'platonic-stitch-v1';
+const VERSION = 'platonic-stitch-v2';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('platonic-stitch-') && k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

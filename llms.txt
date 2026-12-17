@@ -7,6 +7,8 @@
 - Supplier: AI Native Solutions
 
 ## What runs live (your own numbers)
+- JEPA lab: train an image encoder and four text encoders from scratch, separately, in the browser (LeJEPA objective); live mutual 10-NN and one-rotation residual curves; sealed three-seed record with pre-registered claims: good views 0.160 vs 0.061-0.073 mutual 10-NN, residual 0.77 vs 0.91-0.94.
+- Train on your own text and download the encoder.
 - Rotation-stitch: before/after alignment on 40 held-out scenes, with shuffled-pairs and identity controls.
 - Good views vs bad views at toy scale (two descriptions vs prefix->continuation vs two corruptions); a toy analogue of the direction of the paper's Figure 1, not its 42x result.
 

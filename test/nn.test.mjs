@@ -132,3 +132,26 @@ test('lrAt: warm-up, cosine decay to 5 % of base, guards', () => {
   near(N.lrAt(2000, 1000, 1, 50), 0.05, 1e-9);                                                  // never below the floor
   near(N.lrAt(10, 1000, 2), 2 * 11 / 50, 1e-9);
 });
+
+const toxic = (fatal) => new Proxy({}, { get() { throw Object.assign(new Error('boom'), { fatal }); } });
+test('the exported edge: a malformed argument gives null, never an exception', async () => {
+  assert.equal(N.relu(null), null);
+  assert.equal(N.relu(toxic(false)), null);
+  assert.equal(N.randn(null), null);
+  assert.equal(N.makeMLP(null), null);
+  assert.equal(N.encoderParams(null), null);
+  assert.equal(N.adamStep(null), null);
+  assert.equal(await N.linearForward(toxic(false), null, null, 1), null);
+  assert.equal(await N.mlpForward(null, null, null, 1), null);
+});
+test('the exported edge: a function that returns nothing still returns nothing', () => {
+  assert.equal(N.zeroGrads([]), undefined);
+});
+test('the exported edge: an error marked fatal still propagates, sync and async', async () => {
+  assert.throws(() => N.relu(toxic(true)), /boom/);
+  await assert.rejects(N.linearForward(toxic(true), { nIn: 1, nOut: 1, W: new Float32Array(1), b: new Float32Array(1) }, new Float32Array(1), 1), /boom/);
+  const lost = { gemm: async () => { throw Object.assign(new Error('gpu lost'), { fatal: true }); } };
+  await assert.rejects(N.linearForward(lost, { nIn: 1, nOut: 1, W: new Float32Array(1), b: new Float32Array(1) }, new Float32Array(1), 1), /gpu lost/);
+  const flaky = { gemm: async () => { throw new Error('plain'); } };
+  assert.equal(await N.linearForward(flaky, { nIn: 1, nOut: 1, W: new Float32Array(1), b: new Float32Array(1) }, new Float32Array(1), 1), null);
+});

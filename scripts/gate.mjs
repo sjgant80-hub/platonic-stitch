@@ -39,7 +39,15 @@ for (const [SRC, TESTS] of PAIRS) {
   rec.fuzzFns += fz.length; rec.fuzzClean = rec.fuzzClean && bad.length === 0;
   rec.source[SRC] = sha(SRC); for (const t of TESTS) rec.tests[t] = sha(t);
 }
-if (only.length) { console.log('(partial run — out/gate.json NOT written)'); process.exit(rec.clean ? 0 : 1); }
+// a partial run (named files only) replaces just those files' entries in the existing record; every other file keeps the entry its own full run wrote,
+// and the totals are recomputed from the per-file entries. The recorded source hash of each file is what test/gate.test.mjs checks against the file on disk.
+if (only.length) {
+  const prev = JSON.parse(fs.readFileSync(path.join(ROOT, 'out/gate.json'), 'utf8'));
+  rec.files = { ...prev.files, ...rec.files }; rec.source = { ...prev.source, ...rec.source }; rec.tests = { ...prev.tests, ...rec.tests };
+  const fs_ = Object.values(rec.files);
+  for (const k of ['killed', 'total', 'survived', 'ignored', 'fuzzFns']) rec[k] = fs_.reduce((n, f) => n + f[k], 0);
+  rec.clean = fs_.every((f) => f.clean); rec.fuzzClean = rec.clean; rec.partial = only;
+}
 fs.mkdirSync(path.join(ROOT, 'out'), { recursive: true });
 fs.writeFileSync(path.join(ROOT, 'out/gate.json'), JSON.stringify(rec, null, 1));
 console.log(rec.clean ? `GATE CLEAN — ${rec.killed}/${rec.total} mutants killed (+${rec.ignored} reviewed-equivalent), fuzz clean over ${rec.fuzzFns} functions` : 'GATE NOT CLEAN');

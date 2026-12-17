@@ -256,3 +256,11 @@ body{overflow-wrap:break-word}
 @media(max-width:560px){body{font-size:15.5px}.big{font-size:1.6rem}.hero .wrap{padding-block:26px 56px}.eyebrow{letter-spacing:.16em}button{padding:11px 14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 .stat.long .n{--fit:10.2cqi}
+
+/* round 2: classes used by the JEPA lab, the own-data trainer and the proof blocks */
+.card{background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:16px 18px;margin:12px 0}
+.pix{width:96px;height:96px;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line);display:block;margin-bottom:8px}
+.tagline{display:inline-block;font:700 11px/1 var(--mono);letter-spacing:.08em;padding:4px 8px;border-radius:6px;background:var(--cyan-dim);color:var(--ink)}
+.paper .tagline{background:#6b5410}
+#trCtl .grid{margin-top:10px}#trCtl h3{margin-top:0}
+.credits{color:var(--soft)}

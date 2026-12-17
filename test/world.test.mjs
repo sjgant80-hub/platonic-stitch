@@ -245,3 +245,20 @@ test('buildVocab orders by frequency then alphabetically; counts every occurrenc
   assert.deepEqual(W.buildVocab(['b a']).slice(3), ['a', 'b']);
   assert.deepEqual(W.buildVocab(['b a', 'b']).slice(3), ['b', 'a']);
 });
+
+// the public boundary: malformed input gives null, a backend's fatal error still propagates
+const toxic = (fatal) => new Proxy({}, { get() { throw Object.assign(new Error('boom'), { fatal }); } });
+test('the exported edge: a malformed argument gives null, never an exception', () => {
+  assert.equal(W.captionLength(null), null);
+  assert.equal(W.captionLength(toxic(false)), null);
+  assert.equal(W.stateOf(1n, 2n, 3n), null);
+  assert.equal(W.gauss(null), null);
+  assert.equal(W.renderImage(null), null);
+  assert.equal(W.maskedSpan(null, rng(1)), null);
+  assert.equal(W.prefixContinuation(null, rng(1)), null);
+  assert.equal(W.captionTokens(null, null), null);
+});
+test('the exported edge: an error marked fatal still propagates', () => {
+  assert.throws(() => W.captionLength(toxic(true)), /boom/);
+  assert.equal(W.captionLength(Int32Array.from([5, 6, 0])) >= 0, true);
+});

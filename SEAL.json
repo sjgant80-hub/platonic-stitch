@@ -13,5 +13,51 @@
   "CLAIMS.md": "76ff7afd982ddac38cfb05084edac451e18390876f2d5d512b43b85bb944f216",
   "scripts/sealed-run.mjs": "4dd17982157f33d1ff6b76cd3c174203566a067604e519faff72c1d50b2b73ca",
   "scripts/sealed-score.mjs": "711a12d17cba7cd4080fcde0dc57db7b682180953a4c023d8710fa12b20b75a3"
+ },
+ "postSeal": {
+  "note": "After the sealed run was trained, the gate's hostile-input fuzz found that the public edge of world, nn, jepa and train threw on malformed input; each exported function now returns null there (the maths inside is untouched). align got a faster whitener (the d×d covariance instead of an n×n Gram matrix for tall data) and branch-free arg-max/arg-min helpers. None of this changes what the sealed run computed: three sealed trainings re-run with the hardened kernels are bit-identical to the sealed features, and the scorer re-run with the final kernels reproduces out/sealed-run.json to the stated difference.",
+  "files": {
+   "src/world.mjs": {
+    "sealed": "a4fd30e193eda43de750d6d807293a42faf0d119d2b21994d84b01383a4dfc0b",
+    "now": "41b0739c5d8770fee2547ff87646dc7c54a925de88c539eaa7544481f5835751"
+   },
+   "src/nn.mjs": {
+    "sealed": "516e22320f169f29313b38c9083a0fa25e1cd333813cb3ae4b7892eeb1ecd018",
+    "now": "918c87c899932c5105f7553e99abb491f137416dc5fc537603b4fbf7565c041a"
+   },
+   "src/jepa.mjs": {
+    "sealed": "fa352e10b9abe902651933e690cbc83d5f87ba504abbd94dc2de78eacbcf5905",
+    "now": "997b278f6f51775b6928b8aafffd1d599a8c32d2cbbf7e05ac6211625723e385"
+   },
+   "src/align.mjs": {
+    "sealed": "a66271ebacf67ef211a090741648fc8e8857a46f6febd7148d5c6f2e6be4f764",
+    "now": "72f1d0ef80396cc8ddc4795dbcf8ab1d009f486ad2e35cfe8c74e8aaa9e28a39"
+   },
+   "src/train.mjs": {
+    "sealed": "b9381bbb40c141e17e3dc57d2376a9d15e853e169310298851fc492a63db6d96",
+    "now": "deed31608742a5a7506f7fea6e9b1f2ae661b7c334c79040d024cb7be285dd15"
+   }
+  },
+  "hardeningCheck": {
+   "text-good-s101": {
+    "identical": true,
+    "checkpoints": 10,
+    "featuresHash": "2ed6ccb48051d1c0",
+    "secs": 749
+   },
+   "text-nt-s101": {
+    "identical": true,
+    "checkpoints": 10,
+    "featuresHash": "6ff1fdc48554fafd",
+    "secs": 1240
+   },
+   "image-good-s101": {
+    "identical": true,
+    "checkpoints": 10,
+    "featuresHash": "af1879c7e5058e4e",
+    "secs": 1583
+   }
+  },
+  "rescoreMaxAbsDiff": 1.5484991067182818e-10
  }
 }

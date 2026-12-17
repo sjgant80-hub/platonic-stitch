@@ -7,26 +7,27 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from '../scripts/build.mjs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const R = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const html = R('index.html');
-const body = R('page/body.html'), app = R('page/app.js'), css = R('page/style.css');
+const body = R('page/body.html'), app = ['app.js', 'lab.js', 'own.js'].map((f) => R('page/' + f)).join('\n'), css = R('page/style.css');
 const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
 test('index.html is the fixpoint of scripts/build.mjs', async () => { assert.equal(await build(), html); });
 
-test('the kernel and brochure inside the page are byte-identical to the gated files', () => {
+test('every kernel inside the page is byte-identical to the gated file, and every kernel is pure', () => {
   const grab = (id) => { const m = html.match(new RegExp(`<script type="text/plain" id="${id}">([\\s\\S]*?)</script>`)); assert.ok(m, id); return m[1]; };
-  assert.equal(grab('kernel-src'), R('src/kernel.mjs'));
-  assert.equal(grab('brochure-src'), R('src/brochure.mjs'));
-  assert.ok(!R('src/kernel.mjs').includes('\r'));
-  assert.ok(!/\bfetch\b|XMLHttpRequest|document\.|window\.|import\(/.test(R('src/kernel.mjs').replace(/\/\/.*$/gm, '')), 'kernel is pure: no I/O, no DOM');
+  for (const m of ['kernel', 'brochure', 'world', 'nn', 'jepa', 'align', 'analysis', 'train']) { assert.equal(grab(`${m}-src`), R(`src/${m}.mjs`), m); assert.ok(!R(`src/${m}.mjs`).includes('\r')); assert.ok(!/\bfetch\b|XMLHttpRequest|document\.|window\.|navigator|import\(|localStorage/.test(R(`src/${m}.mjs`).replace(/\/\/.*$/gm, '')), m + ' is pure: no I/O, no DOM'); }
+  assert.equal(grab('gpu-src'), R('page/gpu.mjs'));
 });
 
 test('embedded data blocks equal their sources', () => {
   const j = (id) => JSON.parse(html.match(new RegExp(`id="${id}">([\\s\\S]*?)</script>`))[1]);
   assert.deepEqual(j('gate-json'), JSON.parse(R('out/gate.json')));
   assert.deepEqual(j('ref-json'), JSON.parse(R('out/reference-run.json')));
+  assert.deepEqual(j('sealed-json'), fs.existsSync(path.join(ROOT, 'out/sealed-run.json')) ? JSON.parse(R('out/sealed-run.json')) : null);
   assert.equal(j('scenes-json').scenes.length, 112);
 });
 
@@ -69,18 +70,16 @@ test('accessibility basics', () => {
 });
 
 test('the page explains itself: every house-standard section is present', () => {
-  for (const id of ['split', 'start', 'lab', 'how', 'paper', 'negative', 'blueprint', 'adoption', 'brochure', 'cost', 'walk', 'trust']) assert.ok(ids.has(id), 'missing section #' + id);
+  for (const id of ['split', 'start', 'train', 'own', 'lab', 'how', 'paper', 'critique', 'negative', 'blueprint', 'adoption', 'brochure', 'cost', 'walk', 'trust']) assert.ok(ids.has(id), 'missing section #' + id);
   for (const role of ['CEO', 'CFO', 'COO', 'CTO', 'CISO']) assert.ok(body.includes(`<h4>${role}`), role);
   for (const s of ['Comparison with what you pay now', 'Security, compliance and data protection', 'Deployment and roll-out', 'Support and ownership', 'Risks, answered straight', 'The case for the board', 'Simulated prospective-client walkthrough']) assert.ok(body.includes(s), s);
   assert.ok(body.includes('AI Native Solutions'));
 });
 
-test('honesty: the run/cited split, the credit, the verified citation, and the femto-cube negative are all on the page', () => {
+test('honesty: the run/cited split, the credits, the verified citations, the critique and the femto-cube negative are all on the page', () => {
   const text = body.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&');
-  for (const s of ['WHAT YOU CAN RUN RIGHT HERE', 'WHAT THE PAPER REPORTS AT RESEARCH SCALE', 'Randall Balestriero', 'Yann LeCun', 'arxiv.org/abs/2610.39302', '77.5%', '85%', '245 = 245', '+10', 'four deterministic readings of']) assert.ok(text.includes(s), 'missing: ' + s);
-  assert.ok(body.includes('href="https://sjgant80-hub.github.io/femto-cube/"'), 'femto-cube must be linked');
-  assert.ok(/not\s+JEPAs/i.test(text), 'must say the offered encoders are not JEPAs');
-  assert.ok(/toy/i.test(text) && text.includes("What it is not: the paper's 42× result"));
+  for (const s of ['WHAT YOU CAN RUN RIGHT HERE', 'WHAT THE PAPER REPORTS AT RESEARCH SCALE', 'Randall Balestriero', 'Yann LeCun', 'arxiv.org/abs/2610.39302', '77.5%', '85%', '245 = 245', '+10', 'four deterministic readings of', 'Xin Li', 'Same-State Pairs Make One JEPA Proof', 'LeJEPA', 'SIGReg', 'What was shrunk, and why']) assert.ok(text.includes(s), 'missing: ' + s);
+  assert.ok(body.includes('href="https://sjgant80-hub.github.io/femto-cube/"'), 'femto-cube must be linked'); assert.ok(body.includes('href="https://arxiv.org/abs/2611.16182"'), 'the critique must be linked');
   for (const tok of ['42×', '109M', '72B', 'CIDEr .838', '145k', '940M']) {
     for (const m of body.matchAll(new RegExp(tok.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g'))) {
       const ctx = body.slice(Math.max(0, m.index - 900), m.index + 900);
@@ -88,6 +87,21 @@ test('honesty: the run/cited split, the credit, the verified citation, and the f
     }
   }
   assert.ok(!/42\D{0,3}(fold|x)\b/i.test(app), 'the script must never compute or print a 42× figure');
+  assert.ok(!/(may not|might not|not vetted|nothing more|disclaimer)/i.test(text), 'no hedge phrases');
+});
+
+test('the sealed run is honest: the seal predates it and matches the code that ran, and every receipt on the page comes from the records', () => {
+  const seal = JSON.parse(R('SEAL.json')), crypto = require('node:crypto');
+  const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, f))).digest('hex');
+  for (const f of ['src/kernel.mjs', 'src/world.mjs', 'src/nn.mjs', 'src/jepa.mjs', 'src/align.mjs', 'src/analysis.mjs', 'src/train.mjs', 'data/sealed-config.json', 'CLAIMS.md', 'scripts/sealed-run.mjs', 'scripts/sealed-score.mjs']) { const moved = seal.postSeal && seal.postSeal.files[f]; if (moved) { assert.equal(moved.sealed, seal.sha256[f]); assert.equal(moved.now, sha(f), f + ' changed after the post-seal record'); } else assert.equal(seal.sha256[f], sha(f), f + ' changed after the seal'); }
+  if (fs.existsSync(path.join(ROOT, 'out/sealed-run.json'))) {
+    const s = JSON.parse(R('out/sealed-run.json'));
+    for (const [f, h] of Object.entries(s.kernelHashes)) if (f.endsWith('.mjs') && seal.sha256['src/' + f]) assert.ok(seal.sha256['src/' + f].startsWith(h), f + ' differs from the kernel that produced the sealed run');
+    assert.equal(s.config.worldSeed, 7771217); assert.ok(s.config.modelSeeds.length >= 3);
+    assert.ok(new Date(s.at) > new Date(seal.sealedAt), 'the run was scored after the seal');
+    assert.ok(seal.postSeal && Object.values(seal.postSeal.hardeningCheck).length >= 3 && Object.values(seal.postSeal.hardeningCheck).every((r) => r.identical), 'the post-seal kernels reproduce the sealed trainings bit for bit');
+    assert.ok(seal.postSeal.rescoreMaxAbsDiff < 1e-8, 'the scorer re-run reproduces the recorded numbers');
+  }
 });
 
 test('privacy and hygiene: no cosmology, no PII, no tracking, library pinned, no stray network', () => {

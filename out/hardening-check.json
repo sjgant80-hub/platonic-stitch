@@ -1,0 +1,23 @@
+{
+ "runs": {
+  "text-good-s101": {
+   "identical": true,
+   "checkpoints": 10,
+   "featuresHash": "2ed6ccb48051d1c0",
+   "secs": 749
+  },
+  "text-nt-s101": {
+   "identical": true,
+   "checkpoints": 10,
+   "featuresHash": "6ff1fdc48554fafd",
+   "secs": 1240
+  },
+  "image-good-s101": {
+   "identical": true,
+   "checkpoints": 10,
+   "featuresHash": "af1879c7e5058e4e",
+   "secs": 1583
+  }
+ },
+ "at": "2026-12-17T02:51:14.012Z"
+}

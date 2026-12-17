@@ -156,3 +156,20 @@ test('ntBatch can ask for every position, including the end-of-caption token and
   const lo = T.ntBatch(src, 1, 1, () => 0); assert.equal(lo.y[0], cap[0]); assert.ok(lo.X.every((v) => v === 0));                                                  // t = 0: empty prefix, first word is the target
   const seen = new Set(); for (let s = 1; s < 80; s++) seen.add(T.ntBatch(src, 1, 1, mulberry32(s)).y[0]); assert.ok(seen.has(W.EOS) && seen.has(cap[n - 1]) && seen.has(cap[0]));
 });
+
+const toxic = (fatal) => new Proxy({}, { get() { throw Object.assign(new Error('boom'), { fatal }); } });
+test('the exported edge: a malformed argument gives null, never an exception', async () => {
+  assert.equal(T.evalSet(null, 1, 2), null);
+  assert.equal(T.makeWorld(1n), null);
+  assert.equal(T.bytesToB64(null), null);
+  assert.equal(T.f32ToB64(null), null);
+  assert.equal(T.encoderToJSON(null, null), null);
+  assert.equal(T.worldTextSource(null), null);
+  assert.equal(T.groupsTextSource(null), null);
+  assert.equal(await T.embedFeatures(null, null, null, 'image'), null);
+});
+test('the exported edge: an error marked fatal still propagates, sync and async', async () => {
+  assert.throws(() => T.evalSet(toxic(true), 1, 2), /boom/);
+  await assert.rejects(T.embedFeatures(toxic(true), toxic(true), toxic(true), 'image'), /boom/);
+  assert.equal(T.evalSet(toxic(false), 1, 2), null);
+});

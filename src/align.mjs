@@ -3,9 +3,12 @@
 //  · ONE orthogonal rotation fitted on validation pairs (Procrustes), then retrieval R@1/R@5 on held-out test pairs;
 //  · the Procrustes residual of whitened embeddings, E‖Q a − b‖² / (2k): 0 = identical up to one rotation, 1 = unrelated (their Theorem 3 scale).
 // plus the two showcases that follow from "one rotation": a retrieval captioner and a pair-free rotation.
-import { dot, normalize, subRow, colMean, matmul, transpose, pcaFit, pcaProject, procrustes, retrievalScore } from './kernel.mjs';
+import { dot, normalize, subRow, colMean, matmul, transpose, pcaFit, pcaProject, procrustes, retrievalScore, symEig } from './kernel.mjs';
 import { attributes } from './world.mjs';
 
+// squared distance; index of the smallest (sign −1) or largest (sign +1) finite value, the first winning a tie, 0 when none is finite
+const sqDist = (a, b) => a.reduce((s, v, t) => s + (v - b[t]) ** 2, 0);
+const argBest = (xs, sign) => { const f = xs.filter(Number.isFinite); return Math.max(0, xs.indexOf(f.length ? (sign < 0 ? Math.min(...f) : Math.max(...f)) : NaN)); };
 const len = (x) => (x && typeof x.length === 'number' ? x.length : -1);
 const rows = (flat, n, d) => Array.from({ length: n }, (_, i) => Array.from(flat.subarray ? flat.subarray(i * d, (i + 1) * d) : flat.slice(i * d, (i + 1) * d)));
 
@@ -30,8 +33,17 @@ export function mutualKNN(A, B, k = 10) {
   return tot / a.length;
 }
 // PCA-whiten to k dims using statistics of the FIT rows: centred, projected, each axis scaled to unit variance.
+// PCA through the d×d covariance when there are more rows than dimensions. kernel.pcaFit takes the n×n Gram route, the smaller problem only
+// while n is below d (a few anchors on wide sentence encoders); with 300 rows of 64 features that is a 300×300 eigenproblem, seconds per fit
+// instead of milliseconds. Anything else (wide data, ragged rows, non-finite numbers, a bad k) goes to pcaFit unchanged.
+export function covPca(X, k) {
+  const n = Array.isArray(X) && Array.isArray(X[0]) ? X.length : 0, d = n ? X[0].length : 0;
+  if (!(n > d) || !Number.isInteger(k) || !(k > 0)) return pcaFit(X, k);
+  const mean = colMean(X), Xc = subRow(X, mean), { values, vectors } = symEig(matmul(transpose(Xc), Xc)), keep = values.slice(0, k).filter((v) => v > 2 ** -40);
+  return { mean, components: keep.map((_, r) => normalize(vectors[r])), variance: keep.map((v) => v / n) };
+}
 export function whitener(X, k) {
-  const p = pcaFit(X, k), sd = p.variance.map((v) => Math.sqrt(v));
+  const p = covPca(X, k), sd = p.variance.map((v) => Math.sqrt(v));
   return { pca: p, sd, apply: (Y) => pcaProject(p, Y).map((r) => r.map((v, j) => v / sd[j])) };
 }
 // Fit whitening + ONE rotation on (fitA, fitB) pairs, evaluate on (testA, testB). Inputs are flat Float32Arrays n×dA / n×dB.
@@ -66,8 +78,7 @@ export function retrievalCaptioner(imgFit, txtFit, imgTest, txtPool, dI, dT, k, 
   const q = matmul(cut(wi, rows(imgTest, imgTest.length / dI, dI)), Q), pool = cut(wt, rows(txtPool, txtPool.length / dT, dT)), U = pool.map(normalize);
   let exact = 0, attr = 0; const hits = [];
   for (let i = 0; i < q.length; i++) {
-    const u = normalize(q[i]); let best = -2, bj = 0;
-    for (let j = 0; j < U.length; j++) { const s = dot(u, U[j]); if (s > best) { best = s; bj = j; } }
+    const u = normalize(q[i]), bj = argBest(U.map((v) => dot(u, v)), 1);
     const a = attributes(testStates[i]), b = attributes(poolStates[bj]); let m = 0; for (let t = 0; t < a.length; t++) if (a[t] === b[t]) m++;
     attr += m / a.length; if (testStates[i] === poolStates[bj]) exact++;
     hits.push(bj);
@@ -80,19 +91,16 @@ export function retrievalCaptioner(imgFit, txtFit, imgTest, txtPool, dI, dT, k, 
 export function pairFreeRotation(XA, XB, { iters = 25, sig = 12, restarts = 1 } = {}) {
   const fail = { Q: [], match: [] };
   if (!Array.isArray(XA) || !Array.isArray(XB) || XA.length !== XB.length || XA.length < 4) return fail;
-  const n = XA.length, kk = XA[0].length, sg = Math.min(sig, n - 1);
-  const signature = (X) => X.map((x, i) => { const d = []; for (let j = 0; j < n; j++) if (j !== i) { let s = 0; for (let t = 0; t < kk; t++) s += (x[t] - X[j][t]) ** 2; d.push(Math.sqrt(s)); } d.sort((a, b) => a - b); return d.slice(0, sg); });
+  const n = XA.length;
+  const signature = (X) => X.map((x, i) => X.filter((_, j) => j !== i).map((y) => Math.sqrt(sqDist(x, y))).sort((a, b) => a - b).slice(0, sig));
   const sa = signature(XA), sb = signature(XB);
-  let match = new Array(n).fill(0);                                  // B point i ↔ A point match[i]
-  for (let i = 0; i < n; i++) { let best = Infinity, bj = 0; for (let j = 0; j < n; j++) { let s = 0; for (let t = 0; t < sg; t++) s += (sb[i][t] - sa[j][t]) ** 2; if (s < best) { best = s; bj = j; } } match[i] = bj; }
+  let match = sb.map((r) => argBest(sa.map((q) => sqDist(r, q)), -1));   // B point i ↔ A point match[i]
   let Q = [];
-  for (let it = 0; it < iters; it++) {
+  for (const _ of Array.from({ length: Math.min(1000, Math.max(0, Math.ceil(Number(iters)) || 0)) })) {
     const P = procrustes(XB, match.map((j) => XA[j]));
     if (!P.Q.length) return fail;
     Q = P.Q;
-    const R = matmul(XB, Q), nm = new Array(n);
-    for (let i = 0; i < n; i++) { let best = Infinity, bj = 0; for (let j = 0; j < n; j++) { let s = 0; for (let t = 0; t < kk; t++) s += (R[i][t] - XA[j][t]) ** 2; if (s < best) { best = s; bj = j; } } nm[i] = bj; }
-    match = nm;
+    match = matmul(XB, Q).map((r) => argBest(XA.map((a) => sqDist(r, a)), -1));
   }
   void restarts;
   return { Q, match };

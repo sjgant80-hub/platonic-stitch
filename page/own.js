@@ -23,7 +23,7 @@ $('#ownExample').addEventListener('click', () => {
 });
 $('#ownData').addEventListener('input', () => {
   const g = parseGroups($('#ownData').value);
-  $('#ownParse').textContent = g.length ? `${g.length} items with ${g.reduce((s, x) => s + x.length, 0)} descriptions.${g.length < 40 ? ' Training needs at least 40 items.' : ''}` : 'Paste items: each item is two or more descriptions of the same thing — either on consecutive lines (blank line between items) or on one line separated by ||.';
+  $('#ownParse').textContent = g.length ? `${g.length} items with ${g.reduce((s, x) => s + x.length, 0)} descriptions.${g.length < 40 ? ' Training needs at least 40 items.' : g.length < 300 ? ' With fewer than a few hundred items, check the reference row in the results: it shows whether training beat plain word-matching.' : ''}` : 'Paste items: each item is two or more descriptions of the same thing — either on consecutive lines (blank line between items) or on one line separated by ||.';
 });
 $('#ownFileData').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return; $('#ownData').value = await f.text(); $('#ownData').dispatchEvent(new Event('input')); });
 
@@ -42,7 +42,7 @@ function ownRows(feat, n, d) { return LA.featRows(feat, n, d); }
 async function trainOwn() {
   if (OWN.running) return;
   const groups = parseGroups($('#ownData').value), msg = $('#ownStatus');
-  if (groups.length < 40) { msg.textContent = 'Add at least 40 items (each with two or more descriptions) first — or press “Load the example”.'; return; }
+  if (groups.length < 40) { msg.textContent = 'Add at least 40 items (each with two or more descriptions) first — or press “Load the 112-scene text example”.'; return; }
   OWN.running = true; $('#ownTrain').disabled = true; $('#ownStop').disabled = false;
   const steps = Number($('#ownSteps').value), vocab = LW.buildVocab(groups.flat(), 400), { train, hold } = ownSplit(groups);
   const enc = (t) => LW.encodeText(t, vocab), trainG = train.map((g) => g.map(enc));

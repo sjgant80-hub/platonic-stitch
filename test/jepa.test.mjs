@@ -113,3 +113,14 @@ test('NEVER THROWS on hostile input', () => {
     assert.doesNotThrow(() => J.softmaxCE(b, b, 1, 1)); assert.doesNotThrow(() => J.sigreg(new Float32Array(1), 1, 1, 1, b, grid));
   }
 });
+
+const toxic = (fatal) => new Proxy({}, { get() { throw Object.assign(new Error('boom'), { fatal }); } });
+test('the exported edge: a malformed argument gives null, never an exception', () => {
+  assert.equal(J.lejepa(null), null);
+  assert.equal(J.lejepa(toxic(false)), null);
+  assert.equal(J.epStat(null), null);
+  assert.equal(J.epGrid(1n), null);
+});
+test('the exported edge: an error marked fatal still propagates', () => {
+  assert.throws(() => J.lejepa(toxic(true)), /boom/);
+});

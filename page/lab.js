@@ -17,7 +17,8 @@ const [LT, LN, LA, LS, LW, LJ] = await Promise.all(['train', 'nn', 'align', 'ana
 const LK = K;
 
 const WORKER_SRC = `
-import * as T from '${modUrls.train}'; import * as N from '${modUrls.nn}'; import { makeGpuBackend } from '${modUrls.gpu}';
+import * as T from '${modUrls.train}'; import * as N from '${modUrls.nn}'; import * as A from '${modUrls.align}'; import { makeGpuBackend } from '${modUrls.gpu}';
+const RPC = new Set(['rotationReport', 'retrievalCaptioner', 'pairFreeScore', 'pairCurve']);
 let be = N.cpuBackend, stop = false;
 self.onmessage = async (e) => {
   const m = e.data;
@@ -25,6 +26,10 @@ self.onmessage = async (e) => {
     if (m.device !== 'cpu') { try { const g = await makeGpuBackend(); if (g) be = g; } catch (_) {} }
     self.postMessage({ type: 'ready', backend: be.name });
   } else if (m.cmd === 'stop') { stop = true; }
+  else if (m.cmd === 'rpc') {
+    try { if (!RPC.has(m.fn)) throw new Error('not allowed: ' + m.fn); self.postMessage({ type: 'rpc', id: m.id, result: A[m.fn](...m.args) }); }
+    catch (err) { self.postMessage({ type: 'error', id: m.id, message: String(err && err.message || err) }); }
+  }
   else if (m.cmd === 'train') {
     stop = false; const c = m.cfg, t0 = performance.now();
     try {
@@ -69,6 +74,11 @@ async function runJob(cfg, handlers = {}) {
   });
 }
 const stopJobs = () => { if (worker) worker.postMessage({ cmd: 'stop' }); };
+// the heavy alignment maths (each call whitens 300 × 64 clouds) runs in the worker so the page never freezes
+async function callAlign(fn, ...args) {
+  const w = await getWorker(), id = ++jobId;
+  return new Promise((resolve, reject) => { waiting.set(id, (m) => { waiting.delete(id); if (m.type === 'rpc') resolve(m.result); else reject(new Error(m.message || 'alignment failed')); }); w.postMessage({ cmd: 'rpc', id, fn, args }); });
+}
 
 // ---------------------------------------------------------------- generic chart (SVG): lines with optional bands, log-x
 function lineChart(svg, { series, xLabel, yLabel, yMax, chance, logX = true }) {
@@ -120,12 +130,11 @@ function buildRunRows(list) {
     box.append(row);
   }
 }
-function curveFor(r) {
+async function curveFor(r) {
   const im = LAB.runs['image-good']; if (!im || !im.final) return [];
-  return (LAB.runs[`text-${r}`]?.cks || []).map((ck) => {
-    const rep = LA.rotationReport(im.final.val, ck.val, im.final.test, ck.test, ck.feat, ck.feat, KP);
-    return { step: ck.step, samples: ck.samples, observations: ck.observations, mutual: rep.mutual, residual: rep.residual, r1: rep.r1 };
-  });
+  const cks = LAB.runs[`text-${r}`]?.cks || [];
+  for (const ck of cks) if (!ck.rep) ck.rep = await callAlign('rotationReport', im.final.val, ck.val, im.final.test, ck.test, ck.feat, ck.feat, KP);
+  return cks.map((ck) => ({ step: ck.step, samples: ck.samples, observations: ck.observations, mutual: ck.rep.mutual, residual: ck.rep.residual, r1: ck.rep.r1 }));
 }
 function renderLabCharts() {
   const keys = ['good', 'bad', 'prefix', 'nt'].filter((r) => LAB.curves[r] && LAB.curves[r].length);
@@ -149,6 +158,7 @@ function renderLabTable() {
   for (const r of rows) { const p = LAB.curves[r].at(-1); b.append(el('tr', {}, el('th', { scope: 'row', text: REG[r].label }), el('td', { class: 'num', text: pctN(p.mutual) }), el('td', { class: 'num', text: pctN(p.residual) }), el('td', { class: 'num', text: pctN(p.r1) }), el('td', { class: 'num', text: String(p.samples) }))); }
   t.append(b); box.append(el('div', { class: 'tablewrap' }, t));
 }
+// The paper's comparison: the alignment a slow regime ends at, and how many items good views need to reach it.
 function renderRatio() {
   const box = $('#trRatio'), g = LAB.curves.good;
   if (!g || g.length < 2) { box.textContent = 'Train the regimes to see how many items each needs.'; return; }
@@ -156,11 +166,19 @@ function renderRatio() {
   for (const r of ['nt', 'bad', 'prefix']) {
     const c = LAB.curves[r]; if (!c || c.length < 2) continue;
     const level = c.at(-1).mutual, rr = LS.sampleRatio(c.map((p) => ({ samples: p.samples, value: p.mutual })), g.map((p) => ({ samples: p.samples, value: p.mutual })), level);
-    parts.push(rr ? `${REG[r].short} ends at ${pctN(level)} after ${c.at(-1).samples} items; good views reach that after ${Math.round(rr.fastSamples)} items → ${rr.bound === 'atLeast' ? '≥ ' : rr.bound === 'atMost' ? '≤ ' : ''}${rr.ratio.toFixed(1)}× fewer.` : `${REG[r].short} ends at ${pctN(level)}; good views never reach that level in this run.`);
+    parts.push(rr ? `${REG[r].short} ends at ${pctN(level)}, first reached after ${Math.round(rr.slowSamples)} items; good views after ${Math.round(rr.fastSamples)} → ${rr.bound === 'atMost' ? '≤ ' : rr.bound === 'atLeast' ? '≥ ' : ''}${rr.ratio.toFixed(1)}× fewer.` : `${REG[r].short} reached ${pctN(level)}; good views never matched that in this run.`);
   }
   box.textContent = parts.join(' ');
 }
 
+// text checkpoints arrive while training goes on: score them in the worker, then redraw (a regime's calls never overlap)
+const liveBusy = {};
+async function liveCurve(r) {
+  if (liveBusy[r]) { liveBusy[r].again = true; return liveBusy[r].p; }
+  const st = liveBusy[r] = { again: false };
+  st.p = (async () => { do { st.again = false; LAB.curves[r] = await curveFor(r); renderLabCharts(); } while (st.again); delete liveBusy[r]; })();
+  return st.p;
+}
 async function startLab() {
   if (LAB.running) return;
   const preset = PRESETS[$('#trPreset').value], seed = Math.max(1, Math.floor(Number($('#trSeed').value) || 1));
@@ -182,13 +200,13 @@ async function startLab() {
         ck: (c) => {
           const ck = { step: c.step, samples: c.samples, observations: c.observations, val: c.val, test: c.test, feat: c.feat };
           LAB.runs[id].cks.push(ck); LAB.runs[id].final = ck;
-          if (m === 'text') { LAB.curves[r] = curveFor(r); renderLabCharts(); }
+          if (m === 'text' && c.step > 0) liveCurve(r);
         },
       });
       labProgress(id, `${m} · ${r} — ${done.stopped ? 'stopped' : 'done'} in ${done.secs.toFixed(0)} s`, 1);
       if (done.stopped) break;
-      if (id === 'image-good') for (const rr of ['good', 'bad', 'prefix', 'nt']) LAB.curves[rr] = curveFor(rr);
     }
+    await Promise.all(['good', 'bad', 'prefix', 'nt'].map((r) => liveCurve(r)));
     $('#trStatus').textContent = 'Training finished. Scroll for the showcases: a captioner and a pair-free rotation made from the encoders you just trained.';
     renderLabCharts(); $('#trShow').hidden = false; $('#btnCap').click();
   } catch (err) { $('#trStatus').textContent = 'Training failed: ' + String(err && err.message || err); }
@@ -199,20 +217,21 @@ $('#trStop').addEventListener('click', () => { stopJobs(); $('#trStatus').textCo
 
 // ---------------------------------------------------------------- showcases: the one-rotation captioner and the pair-free rotation
 function pngOf(px) { const c = document.createElement('canvas'); c.width = c.height = LW.IMG; const g = c.getContext('2d'), im = g.createImageData(LW.IMG, LW.IMG); for (let i = 0; i < LW.IMG * LW.IMG; i++) { im.data[i * 4] = px[i * 3] * 255; im.data[i * 4 + 1] = px[i * 3 + 1] * 255; im.data[i * 4 + 2] = px[i * 3 + 2] * 255; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); c.className = 'pix'; c.setAttribute('role', 'img'); return c; }
-$('#btnCap').addEventListener('click', () => {
+$('#btnCap').addEventListener('click', async () => {
   const im = LAB.runs['image-good']?.final, W_ = LAB.world; if (!im || !W_) return;
-  const box = $('#capOut'); box.replaceChildren();
+  const box = $('#capOut'); box.replaceChildren(el('div', { class: 'status', text: 'Fitting one rotation per text encoder…' }));
   const nPairs = Math.max(2, Math.min(300, Math.floor(Number($('#capPairs').value) || 16))), cmp = [];
   const states = Array.from(W_.test.states);
   for (const r of ['good', 'bad', 'prefix', 'nt']) {
     const t = LAB.runs[`text-${r}`]?.final; if (!t) continue;
-    const res = LA.retrievalCaptioner(im.val, t.val, im.test, t.test, im.feat, t.feat, KP, states, states, nPairs);
+    const res = await callAlign('retrievalCaptioner', im.val, t.val, im.test, t.test, im.feat, t.feat, KP, states, states, nPairs);
     cmp.push([r, res]);
   }
+  box.replaceChildren();
   if (!cmp.length) return;
   const tbl = el('table', { 'aria-label': 'Captioner scores' }); tbl.append(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: `Text encoder (rotation fitted on ${nPairs} pairs)` }), el('th', { scope: 'col', class: 'num', text: 'exact scene' }), el('th', { scope: 'col', class: 'num', text: 'attributes right (of 5)' }))));
   const tb = el('tbody'); for (const [r, res] of cmp) tb.append(el('tr', {}, el('th', { scope: 'row', text: REG[r].label }), el('td', { class: 'num', text: pctN(res.exact, 2) }), el('td', { class: 'num', text: pctN(res.attr, 2) }))); tbl.append(tb);
-  box.append(el('div', { class: 'tablewrap' }, tbl), el('p', { class: 'mut', text: `Chance: exact ${(1 / states.length).toFixed(3)}, attributes ${pctN(0.28, 2)} (about). Each row retrieves, for a test image, the nearest of the ${states.length} test captions through ONE rotation — the image encoder and the text encoder never saw each other's data.` }));
+  box.append(el('div', { class: 'tablewrap' }, tbl), el('p', { class: 'mut', text: `Chance: exact ${(1 / states.length).toFixed(3)}, attributes 0.25 (0.247 for two random scenes). Each row retrieves, for a test image, the nearest of the ${states.length} test captions through ONE rotation — the image encoder and the text encoder never saw each other's data.` }));
   const best = cmp.find(([r]) => r === 'good');
   if (best) {
     const ex = el('div', { class: 'grid g3' });
@@ -230,7 +249,7 @@ $('#btnPF').addEventListener('click', async () => {
   const rows_ = [];
   for (const r of ['good', 'bad', 'prefix', 'nt']) {
     const t = LAB.runs[`text-${r}`]?.final; if (!t) continue;
-    const s = LA.pairFreeScore(im.val, t.val, im.test, t.test, im.feat, t.feat, KP, { iters: 25 }); rows_.push([r, s]); await sleep(0);
+    const s = await callAlign('pairFreeScore', im.val, t.val, im.test, t.test, im.feat, t.feat, KP, { iters: 25 }); rows_.push([r, s]);
   }
   const tbl = el('table', { 'aria-label': 'Pair-free rotation scores' }); tbl.append(el('thead', {}, el('tr', {}, el('th', { scope: 'col', text: 'Text encoder (NO pairs used to find the rotation)' }), el('th', { scope: 'col', class: 'num', text: 'image→caption R@1' }), el('th', { scope: 'col', class: 'num', text: 'R@5' }), el('th', { scope: 'col', class: 'num', text: 'residual' }))));
   const tb = el('tbody'); for (const [r, s] of rows_) tb.append(el('tr', {}, el('th', { scope: 'row', text: REG[r].label }), el('td', { class: 'num', text: pctN(s.r1, 3) }), el('td', { class: 'num', text: pctN(s.r5, 3) }), el('td', { class: 'num', text: pctN(s.residual, 3) }))); tbl.append(tb);
@@ -239,11 +258,12 @@ $('#btnPF').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- the pairs curve: how many pairs fix the rotation
-$('#btnPairs').addEventListener('click', () => {
+$('#btnPairs').addEventListener('click', async () => {
   const im = LAB.runs['image-good']?.final, t = LAB.runs['text-good']?.final, nt = LAB.runs['text-nt']?.final; if (!im || !t) return;
   const counts = [2, 4, 8, 16, 32, 64, 150, 300];
-  const mk = (tt) => LA.pairCurve(im.val, tt.val, im.test, tt.test, im.feat, tt.feat, KP, counts);
-  const series = [{ ...REG.good, points: mk(t).map((c) => ({ x: c.n, y: c.r1 })) }]; if (nt) series.push({ ...REG.nt, points: mk(nt).map((c) => ({ x: c.n, y: c.r1 })) });
+  const mk = (tt) => callAlign('pairCurve', im.val, tt.val, im.test, tt.test, im.feat, tt.feat, KP, counts);
+  $('#pairsNote').textContent = 'Fitting the rotation on 2 … 300 pairs…';
+  const series = [{ ...REG.good, points: (await mk(t)).map((c) => ({ x: c.n, y: c.r1 })) }]; if (nt) series.push({ ...REG.nt, points: (await mk(nt)).map((c) => ({ x: c.n, y: c.r1 })) });
   lineChart($('#chartPairs'), { series, xLabel: 'pairs used to fit the ONE rotation (log scale)', yLabel: 'image→caption R@1 on held-out scenes', chance: 1 / 300 });
   $('#pairsNote').textContent = `With k = ${KP} dimensions the rotation is fixed by about ${KP} well-spread pairs (Proposition 2 of the paper); the curve shows where yours flattens.`;
 });
@@ -256,6 +276,60 @@ async function loadRecorded() {
   for (const r of Object.keys(rec.curves)) LAB.curves[r] = rec.curves[r].map((p) => ({ step: p.step, samples: p.samples, observations: p.observations, mutual: p.mutual, residual: p.residual, r1: p.r1 }));
   renderLabCharts(); $('#trStatus').textContent = `Showing the recorded sealed run (${rec.config.modelSeeds.length} seeds, world seed ${rec.config.worldSeed}, ${rec.config.steps} steps) — Node CPU, kernels ${Object.entries(rec.kernelHashes).filter(([f]) => ['train.mjs', 'jepa.mjs', 'nn.mjs', 'world.mjs', 'align.mjs'].includes(f)).map(([f, h]) => f.replace('.mjs', '') + ':' + h.slice(0, 8)).join(' ')}.`;
 }
+
+// ---------------------------------------------------------------- the sealed run, as tables (every number below is read from the embedded record)
+const RNAME = { good: 'Good views (two captions of one scene)', bad: 'Masked spans (two maskings of one caption)', prefix: 'Prefix → continuation', nt: 'Next-token' };
+function tableOf(label, head, rows) {
+  const t = el('table', { 'aria-label': label }); t.append(el('thead', {}, el('tr', {}, ...head.map((h, i) => el('th', { scope: 'col', class: i ? 'num' : '', text: h })))));
+  const b = el('tbody'); for (const r of rows) b.append(el('tr', {}, ...r.map((c, i) => (i ? el('td', { class: 'num', text: String(c) }) : el('th', { scope: 'row', text: String(c) }))))); t.append(b);
+  return el('div', { class: 'tablewrap' }, t);
+}
+const sd = (m, s, d = 3) => (Number.isFinite(m) ? m.toFixed(d) : '–') + (Number.isFinite(s) ? ' ± ' + s.toFixed(d) : '');
+function renderSealed() {
+  const box = $('#sealedView'), crit = $('#critiqueData'); let rec = null;
+  try { rec = JSON.parse($('#sealed-json').textContent); } catch (e) { rec = null; }
+  if (!rec || !rec.curves) { box.replaceChildren(el('p', { class: 'mut', text: 'The recorded run is still being sealed for this build.' })); return; }
+  const n = rec.config.modelSeeds.length, last = (r) => rec.curves[r].at(-1), regs = ['good', 'bad', 'prefix', 'nt'], others = ['bad', 'prefix', 'nt'];
+  const sd1 = others.every((o) => last('good').perSeed.every((g, i) => g > last(o).perSeed[i])), sd2 = others.every((o) => last('good').residualPerSeed.every((g, i) => g < last(o).residualPerSeed[i]));
+  const ntR = rec.sampleRatio.nt, gc = rec.curves.good.map((p) => ({ samples: p.samples, value: p.mutual }));
+  const ratio = ntR.bound === 'atMost' ? null : ntR.ratio, cap = rec.captioner['text-good|pairs-' + rec.config.nVal];
+  const v = [['S1', 'Good views align higher than masked spans, prefix→continuation and next-token, in every seed', sd1], ['S2', 'Lower residual after one rotation (k = 8) than all three, in every seed', sd2],
+    ['S3', 'Good views reach next-token’s final alignment with ≥ 3× fewer items', ratio !== null && ratio >= 3], ['S4', 'One-rotation captioner retrieves the exact scene at ≥ 3× chance (300 pairs)', !!cap && cap.exact >= 3 * rec.captionerChance.exact]];
+  const out = [];
+  out.push(el('p', { text: `${n} model seeds, world seed ${rec.config.worldSeed} (never used while building), ${rec.config.steps} steps × ${rec.config.batch} items, ${rec.config.nVal} validation and ${rec.config.nTest} test scenes the encoders never train on. Trained on the CPU in Node from the same kernels the page runs; scored ${rec.at.slice(0, 10)}. Kernel hashes: ${Object.entries(rec.kernelHashes).filter(([f]) => ['jepa.mjs', 'nn.mjs', 'align.mjs', 'train.mjs', 'world.mjs'].includes(f)).map(([f, h]) => f.replace('.mjs', '') + ' ' + h.slice(0, 8)).join(' · ')}.` }));
+  out.push(el('h4', { text: 'The four claims written before the run' }));
+  const vt = el('div', { class: 'tablewrap' }, el('table', { 'aria-label': 'Pre-registered claims and outcomes' }, el('tbody', {}, ...v.map(([id, txt, ok]) => el('tr', {}, el('th', { scope: 'row', text: id }), el('td', { text: txt }), el('td', { class: 'num', text: ok ? 'cleared' : 'missed' }))))));
+  out.push(vt);
+  out.push(el('h4', { text: 'Alignment with the image encoder, end of training (mean ± sd over seeds)' }));
+  out.push(tableOf('Final alignment by text regime', ['Text regime', 'Mutual 10-NN', 'Untrained, same encoders', 'Residual k = 8', 'R@1 after one rotation', 'Items seen'], regs.map((r) => { const p = last(r); return [RNAME[r], sd(p.mutual, p.mutualSd), pctN(rec.untrained[r]), sd(p.residual, p.residualSd), pctN(p.r1), p.samples]; })));
+  out.push(el('p', { class: 'mut', text: `Chance for mutual 10-NN is ${pctN(10 / (rec.config.nTest - 1))}; residual 1 means unrelated, 0 means identical up to the rotation. Untrained text encoders already sit near the chance floor, so the lift above it is what training bought.` }));
+  out.push(el('h4', { text: 'Residual after ONE rotation, by number of kept dimensions k' }));
+  const ks = rec.config.kReport; out.push(tableOf('Residual by k', ['Text regime', ...ks.map((k) => 'k = ' + k)], regs.map((r) => [RNAME[r], ...ks.map((k) => pctN(last(r).residualByK[k]))])));
+  out.push(el('h4', { text: 'How many items each regime needs (toy-scale analogue of the paper’s sample-efficiency claim)' }));
+  out.push(tableOf('Items to reach where each regime ends', ['Slower regime', 'Where it ends (mutual 10-NN)', 'Untrained', 'Items it first needed', 'Good views needed', 'Factor', 'Against its whole budget'], ['nt', 'prefix', 'bad'].map((r) => {
+    const q = rec.sampleRatio[r], f = LS.samplesToReach(gc, q.level), lift = q.level - rec.untrained[r];
+    if (q.bound === 'atMost' || lift <= 0) return [RNAME[r], pctN(q.level), pctN(rec.untrained[r]), '—', '—', 'n/a: it ends at or below the untrained floor', '—'];
+    return [RNAME[r], pctN(q.level), pctN(rec.untrained[r]), Math.round(q.slowSamples), f ? Math.round(f.samples) : 'never', (q.bound === 'atLeast' ? '≥ ' : '') + q.ratio.toFixed(1) + '×' + (lift < 0.01 ? ' (it rose only ' + lift.toFixed(3) + ' above untrained)' : ''), f ? (q.finalSamples / f.samples).toFixed(0) + '× (' + q.finalSamples + ' items vs ' + Math.round(f.samples) + ')' : 'n/a'];
+  })));
+  out.push(el('p', { class: 'mut', text: 'Factor = items the slower regime first needed to reach its best alignment ÷ items good views needed for the same level (interpolated between checkpoints). The last column divides the slower regime’s whole budget instead, the single-checkpoint style of comparison. Where a regime ends barely above its untrained floor, a factor against it says mostly that it barely moved, which is why the table also carries the untrained column. The paper’s 42× is a research-scale number on frozen web models; nothing here is comparable to it.' }));
+  { const top = Math.max(...others.flatMap((r) => rec.curves[r].map((p) => p.mutual))), hit = rec.curves.good.find((p) => p.mutual > top), budget = Math.max(...others.map((r) => last(r).samples));
+    out.push(el('p', { text: hit ? `Read the other way: the best mutual 10-NN any other regime reaches at any checkpoint of its ${budget} items is ${pctN(top)}; good views are already above that at ${hit.samples} items (${pctN(hit.mutual)}), so the others need at least ${(budget / hit.samples).toFixed(0)}× more items than good views to get there.` : `No good-view checkpoint exceeds the best of the other regimes (${pctN(top)}).` })); }
+  out.push(el('h4', { text: 'The two-by-two: image regime × text regime (mutual 10-NN / residual k = 8)' }));
+  out.push(tableOf('Image regime against text regime', ['', ...regs.map((r) => RNAME[r].split(' (')[0])], ['good', 'bad'].map((im) => ['Image encoder: ' + (im === 'good' ? 'good views (two renders)' : 'bad views (two corruptions)'), ...regs.map((tx) => { const q = rec.final['image-' + im + '|text-' + tx]; return pctN(q.mutual) + ' / ' + pctN(q.residual); })])));
+  out.push(el('h4', { text: 'Showcase: one rotation as a captioner, and a rotation with no pairs' }));
+  out.push(tableOf('Captioner and pair-free', ['Text regime', 'Exact scene @ 16 pairs', 'Exact scene @ ' + rec.config.nVal + ' pairs', 'Share of 5 attributes right @ ' + rec.config.nVal, 'Pair-free R@1', 'Pair-free residual'], regs.map((r) => { const a = rec.captioner['text-' + r + '|pairs-16'], b = rec.captioner['text-' + r + '|pairs-' + rec.config.nVal], pf = rec.pairFree['text-' + r]; return [RNAME[r], pctN(a.exact), pctN(b.exact), pctN(b.attr, 2), pctN(pf.r1), pctN(pf.residual)]; })));
+  out.push(el('p', { class: 'mut', text: `Chance: exact scene ${pctN(rec.captionerChance.exact)}, pair-free R@1 ${pctN(rec.pairFreeChance.r1)}. The pair-free method here is our compact geometric stand-in, not the one the paper cites.` }));
+  out.push(el('h4', { text: 'Rotation fitted on n pairs (R@1, good views vs next-token)' }));
+  out.push(tableOf('Retrieval against pairs used', ['Pairs', 'Good views R@1', 'Next-token R@1'], rec.pairCurve.good.map((p, i) => [p.n, pctN(p.r1), pctN(rec.pairCurve.nt[i].r1)])));
+  box.replaceChildren(...out);
+  if (crit) {
+    const cs = rec.crossSeed, keys = ['image-good', 'image-bad', 'text-good', 'text-bad', 'text-prefix', 'text-nt'];
+    crit.replaceChildren(el('h4', { text: 'Measured here: do independent trainings of the same regime land one rotation apart?' }),
+      tableOf('Seed-to-seed agreement', ['Same regime, different seeds', 'Mutual 10-NN', 'Residual after one rotation (k = 8)', 'R@1'], keys.map((k) => [k.replace('-', ' · '), pctN(cs[k].mutual), pctN(cs[k].residual), pctN(cs[k].r1)])),
+      el('p', { class: 'mut', text: 'A residual far below 1 means two independent runs of a regime are close to a single rotation of each other in practice; a residual near 1 would be the free-gauge failure the note describes. Compare the good-view rows with the others.' }));
+  }
+}
+renderSealed();
 $('#trRecorded').addEventListener('click', loadRecorded);
 $('#trDownload').addEventListener('click', () => {
   const data = { kind: 'platonic-stitch-lab-run', at: new Date().toISOString(), backend: workerBackend, curves: LAB.curves, ratio: $('#trRatio').textContent };

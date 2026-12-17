@@ -10,13 +10,13 @@ const len = (x) => (x && typeof x.length === 'number' ? x.length : -1);
 
 // Quadrature for the Epps–Pulley integral ∫ |φ_N(t) − e^{−t²/2}|² e^{−t²/2} dt over t ∈ [−tMax, tMax] with nKnots (odd) trapezoid knots.
 // The integrand is even in t and vanishes at t = 0, so only the positive knots are kept, with doubled weight: identical value, half the work.
-export function epGrid(nKnots = 17, tMax = 5) {
+function epGrid(nKnots = 17, tMax = 5) {
   const t = [], w = [], dt = (2 * tMax) / (nKnots - 1), mid = (nKnots - 1) / 2;
   for (let j = mid + 1; j < nKnots; j++) { const tj = -tMax + j * dt; t.push(tj); w.push(2 * (j === nKnots - 1 ? dt / 2 : dt) * Math.exp(-tj * tj / 2)); }
   return { t, w, phi0: t.map((x) => Math.exp(-x * x / 2)) };
 }
 // Epps–Pulley statistic of N scalars p against N(0,1), and its gradient wrt each p_n.
-export function epStat(p, grid) {
+function epStat(p, grid) {
   const N = Math.max(0, len(p)), { t, w, phi0 } = grid, grad = new Float64Array(N);
   if (N === 0) return { stat: 0, grad };
   let stat = 0;
@@ -61,7 +61,7 @@ export function invariance(Z, B, V, k) {
   }
   return { loss, grad };
 }
-export function lejepa(Z, B, V, k, { lambda = 0.02, rng, slices = 64, grid } = {}) {
+function lejepa(Z, B, V, k, { lambda = 0.02, rng, slices = 64, grid } = {}) {
   const inv = invariance(Z, B, V, k), dirs = sliceDirs(rng, slices, k), sg = sigreg(Z, B, V, k, dirs, grid || epGrid());
   const grad = new Float32Array(Z.length);
   for (let i = 0; i < grad.length; i++) grad[i] = (1 - lambda) * inv.grad[i] + lambda * sg.grad[i];
@@ -81,3 +81,15 @@ export function softmaxCE(logits, targets, B, V) {
   }
   return { loss, dlogits: dl };
 }
+
+// ---- the public boundary --------------------------------------------------------------------------------------
+// Malformed input (null, a BigInt, a hostile getter…) yields null at the exported edge instead of an exception. Inside the module the
+// plain functions run untouched, so the maths is exactly what it was. An error a backend marks `fatal` (a lost GPU) still propagates.
+const safe = (fn) => (...a) => {
+  const bad = (e) => { if (e && e.fatal === true) throw e; return null; };
+  try { const r = fn(...a); return r && typeof r.then === 'function' ? r.then(undefined, bad) : r; } catch (e) { return bad(e); }
+};
+const epGridSafe = safe(epGrid);
+const epStatSafe = safe(epStat);
+const lejepaSafe = safe(lejepa);
+export { epGridSafe as epGrid, epStatSafe as epStat, lejepaSafe as lejepa };

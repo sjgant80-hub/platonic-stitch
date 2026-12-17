@@ -17,7 +17,7 @@ export const MAX_LEN = 20;
 const BASE_RGB = [[1, 0.1, 0.1], [0.1, 0.8, 0.15], [0.15, 0.25, 1], [1, 0.9, 0.1], [0.7, 0.1, 0.85]];
 
 // ---- states -------------------------------------------------------------------------------------------------------
-export function stateOf(orient, t1, t2) { return (orient * N_TYPES + t1) * N_TYPES + t2; }
+function stateOf(orient, t1, t2) { return (orient * N_TYPES + t1) * N_TYPES + t2; }
 export function decodeState(s) {
   const v = Number.isInteger(s) && s >= 0 && s < N_STATES ? s : 0;
   const t2 = v % N_TYPES, r = (v - t2) / N_TYPES, t1 = r % N_TYPES, orient = (r - t1) / N_TYPES;
@@ -43,7 +43,7 @@ export function shapeContains(shape, dx, dy, r) {
   }
 }
 // One render of state s with its own nuisance: global camera shift, object size, hue drift, background level, noise.
-export function renderImage(s, rng) {
+function renderImage(s, rng) {
   const d = decodeState(s), bg = 0.05 + 0.3 * rng(), shiftX = Math.floor(rng() * 3) - 1, shiftY = Math.floor(rng() * 3) - 1;
   const spots = d.orient === 0 ? [[4, 8, d.a], [11, 8, d.b]] : [[8, 4, d.a], [8, 11, d.b]];
   const objs = spots.map(([cx0, cy0, o]) => ({ cx: cx0 + shiftX, cy: cy0 + shiftY, r: 3.3 + 0.7 * rng(), shape: o.shape, col: BASE_RGB[o.colour].map((v) => Math.min(1, Math.max(0, v + (rng() - 0.5) * 0.16))) }));
@@ -54,7 +54,7 @@ export function renderImage(s, rng) {
   });
   return px.map((v) => Math.min(1, Math.max(0, v + gauss(rng) * 0.02)));
 }
-export function gauss(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
+function gauss(rng) { let u = 0; while (u === 0) u = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rng()); }
 // BAD image view: a corruption of ONE render (shift, cutout, noise). Two such corruptions share the render's whole nuisance.
 export function corruptImage(px, rng) {
   if (!px || px.length !== IMG_DIM) return new Float32Array(IMG_DIM);
@@ -87,7 +87,7 @@ const ID = new Map(VOCAB.map((w, i) => [w, i]));
 export const PAD = 0, EOS = 1, MASK = 2;
 const pick = (arr, rng) => arr[Math.floor(rng() * arr.length)];
 // One caption of state s, with its own phrasing nuisance (synonyms, clause order — the pair can be said either way round —, opener, verb).
-export function captionTokens(s, rng) {
+function captionTokens(s, rng) {
   const d = decodeState(s);
   let first = d.a, second = d.b;
   const horiz = d.orient === 0;
@@ -104,18 +104,18 @@ export function decodeTokens(ids) {
   for (const id of Array.from(ids)) { const w = VOCAB[id]; if (w === undefined || id === PAD) continue; if (id === EOS) break; out.push(w); }
   return out.join(' ');
 }
-export function captionLength(ids) { let n = 0; while (n < ids.length && ids[n] !== EOS && ids[n] !== PAD) n++; return n; }
+function captionLength(ids) { let n = 0; while (n < ids.length && ids[n] !== EOS && ids[n] !== PAD) n++; return n; }
 // A token row of MAX_LEN: ids from `from` up to `to`, then [EOS], then [PAD].
 const row = (ids, from, to) => Int32Array.from({ length: MAX_LEN }, (_, i) => (from + i < to ? ids[from + i] : from + i === to ? EOS : PAD));
 // BAD text view 1: a corruption of ONE caption — a random contiguous span kept, ~15 % of the kept tokens masked.
-export function maskedSpan(ids, rng) {
+function maskedSpan(ids, rng) {
   const n = captionLength(ids);
   if (n < 2) return row(ids, 0, n);
   const len = Math.max(Math.min(6, n), Math.ceil(n * (0.6 + 0.4 * rng()))), start = Math.floor(rng() * (n - len + 1));
   return Int32Array.from({ length: MAX_LEN }, (_, i) => (i < len ? (rng() < 0.15 ? MASK : ids[start + i]) : i === len ? EOS : PAD));
 }
 // BAD text view 2 (next-token style): a prefix and its continuation, both within one caption.
-export function prefixContinuation(ids, rng) {
+function prefixContinuation(ids, rng) {
   const n = captionLength(ids), cut = Math.min(n - 1, Math.max(1, 2 + Math.floor(rng() * Math.max(1, n - 3))));
   return [row(ids, 0, cut), row(ids, cut, n)];
 }
@@ -156,3 +156,19 @@ export function parseCaption(ids) {
   const t = (o) => o.shape * COLOURS.length + o.colour;
   return stateOf(rel === 'LEFT' || rel === 'RIGHT' ? 0 : 1, t(x), t(y));
 }
+
+// ---- the public boundary --------------------------------------------------------------------------------------
+// Malformed input (null, a BigInt, a hostile getter…) yields null at the exported edge instead of an exception. Inside the module the
+// plain functions run untouched, so the maths is exactly what it was. An error a backend marks `fatal` (a lost GPU) still propagates.
+const safe = (fn) => (...a) => {
+  const bad = (e) => { if (e && e.fatal === true) throw e; return null; };
+  try { const r = fn(...a); return r && typeof r.then === 'function' ? r.then(undefined, bad) : r; } catch (e) { return bad(e); }
+};
+const captionLengthSafe = safe(captionLength);
+const captionTokensSafe = safe(captionTokens);
+const gaussSafe = safe(gauss);
+const maskedSpanSafe = safe(maskedSpan);
+const prefixContinuationSafe = safe(prefixContinuation);
+const renderImageSafe = safe(renderImage);
+const stateOfSafe = safe(stateOf);
+export { captionLengthSafe as captionLength, captionTokensSafe as captionTokens, gaussSafe as gauss, maskedSpanSafe as maskedSpan, prefixContinuationSafe as prefixContinuation, renderImageSafe as renderImage, stateOfSafe as stateOf };

@@ -34,13 +34,13 @@ async function worker(id) {
     if (code === 0) {
       const line = (orig.split('\n')[m.line - 1] || '').trim().slice(0, 90);
       const sig = `${m.from} → ${m.to} :: ${line}`;
-      if (baseSet.has(sig)) ignored++; else survived.push({ line: m.line, mutation: `${m.from} → ${m.to}`, snippet: line });
+      if (baseSet.has(sig)) ignored++; else survived.push({ line: m.line, mutation: `${m.from} → ${m.to}`, snippet: line, mutated: (m.source.split('\n')[m.line - 1] || '').trim().slice(0, 240) });
     } else killed++;
   }
 }
 await Promise.all(Array.from({ length: Number(CONC) }, (_, i) => worker(i)));
 survived.sort((a, b) => a.line - b.line);
-for (const s of survived) console.log(`SURVIVED line ${s.line}: ${s.mutation} :: ${s.snippet}`);
+for (const s of survived) console.log(`SURVIVED line ${s.line}: ${s.mutation} :: ${s.mutated || s.snippet}`);
 console.log(`${SRC}: ${killed}/${ms.length} killed · ${survived.length} survived · ${ignored} reviewed-equivalent`);
 fs.rmSync(tmpRoot, { recursive: true, force: true });
 process.exit(survived.length ? 1 : 0);

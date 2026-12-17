@@ -10,21 +10,21 @@ import * as J from './jepa.mjs';
 export const SEQ = W.MAX_LEN;
 
 // ---- evaluation sets: fixed per world seed, identical for every regime ----------------------------------------------
-export function evalSet(states, worldSeed, salt) {
+function evalSet(states, worldSeed, salt) {
   const rngI = mulberry32(worldSeed * 31 + salt * 7 + 1), rngT = mulberry32(worldSeed * 31 + salt * 7 + 2);
   const n = states.length, images = new Float32Array(n * W.IMG_DIM), caps = new Int32Array(n * SEQ);
   states.forEach((s, i) => { images.set(W.renderImage(s, rngI), i * W.IMG_DIM); caps.set(W.captionTokens(s, rngT), i * SEQ); });
   return { states: Int32Array.from(states), images, caps, n };
 }
-export function makeWorld(worldSeed, nVal = 300, nTest = 300) {
+function makeWorld(worldSeed, nVal = 300, nTest = 300) {
   const sp = W.splitStates(worldSeed, nVal, nTest);
   return { worldSeed, split: sp, val: evalSet(sp.val, worldSeed, 1), test: evalSet(sp.test, worldSeed, 2) };
 }
 
 // ---- item sources ---------------------------------------------------------------------------------------------------
 // A text source gives, per training item, a fresh caption (world: new phrasing each time; own data: a member of the item's group).
-export function worldTextSource(trainStates) { return { n: trainStates.length, caption: (i, rng) => W.captionTokens(trainStates[i], rng), distinct: false }; }
-export function groupsTextSource(groups) {
+function worldTextSource(trainStates) { return { n: trainStates.length, caption: (i, rng) => W.captionTokens(trainStates[i], rng), distinct: false }; }
+function groupsTextSource(groups) {
   return { n: groups.length, distinct: true, caption(i, rng, avoid) {
     const g = groups[i], pool = avoid && g.length > 1 ? g.filter((x) => x !== avoid) : g;
     return pool[Math.floor(rng() * pool.length)];
@@ -73,7 +73,7 @@ export function newEncoder(modality, regime, seed, vocab = W.V, cfg = {}) {
   }
   return enc;
 }
-export async function embedFeatures(be, enc, set, modality) {
+async function embedFeatures(be, enc, set, modality) {
   const out = new Float32Array(set.n * enc.spec.feat), chunk = 256, inDim = modality === 'image' ? W.IMG_DIM : SEQ;
   for (let s = 0; s < set.n; s += chunk) {
     const m = Math.min(chunk, set.n - s), x = modality === 'image' ? set.images.subarray(s * inDim, (s + m) * inDim) : set.caps.subarray(s * inDim, (s + m) * inDim);
@@ -131,7 +131,7 @@ export async function trainRun(be, cfg, hooks = {}) {
 
 // ---- save / load: an encoder as plain JSON (float32 weights as base64), so a trained model can be exported and used elsewhere ------
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-export function bytesToB64(u8) {
+function bytesToB64(u8) {
   let out = '';
   for (let i = 0; i < u8.length; i += 3) {
     const a = u8[i], b = i + 1 < u8.length ? u8[i + 1] : 0, c = i + 2 < u8.length ? u8[i + 2] : 0, n = (a << 16) | (b << 8) | c;
@@ -149,9 +149,9 @@ export function b64ToBytes(s) {
   }
   return out.subarray(0, o);
 }
-export const f32ToB64 = (f) => bytesToB64(new Uint8Array(f.buffer, f.byteOffset, f.byteLength));
+function f32ToB64(f) { return bytesToB64(new Uint8Array(f.buffer, f.byteOffset, f.byteLength)); }
 export function b64ToF32(s) { const u = b64ToBytes(s), f = new Float32Array(u.length >> 2); new Uint8Array(f.buffer).set(u.subarray(0, f.length * 4)); return f; }
-export function encoderToJSON(enc, vocab) {
+function encoderToJSON(enc, vocab) {
   return { format: 'platonic-stitch-encoder/1', spec: enc.spec, vocab: vocab || null, hasHead: !!enc.head, weights: N.encoderParams(enc).map((p) => f32ToB64(p.w)) };
 }
 export function encoderFromJSON(j) {
@@ -163,3 +163,20 @@ export function encoderFromJSON(j) {
   for (let i = 0; i < ps.length; i++) { const w = b64ToF32(j.weights[i]); if (w.length !== ps[i].w.length) return null; ps[i].w.set(w); }
   return enc;
 }
+
+// ---- the public boundary --------------------------------------------------------------------------------------
+// Malformed input (null, a BigInt, a hostile getter…) yields null at the exported edge instead of an exception. Inside the module the
+// plain functions run untouched, so the maths is exactly what it was. An error a backend marks `fatal` (a lost GPU) still propagates.
+const safe = (fn) => (...a) => {
+  const bad = (e) => { if (e && e.fatal === true) throw e; return null; };
+  try { const r = fn(...a); return r && typeof r.then === 'function' ? r.then(undefined, bad) : r; } catch (e) { return bad(e); }
+};
+const bytesToB64Safe = safe(bytesToB64);
+const embedFeaturesSafe = safe(embedFeatures);
+const encoderToJSONSafe = safe(encoderToJSON);
+const evalSetSafe = safe(evalSet);
+const f32ToB64Safe = safe(f32ToB64);
+const groupsTextSourceSafe = safe(groupsTextSource);
+const makeWorldSafe = safe(makeWorld);
+const worldTextSourceSafe = safe(worldTextSource);
+export { bytesToB64Safe as bytesToB64, embedFeaturesSafe as embedFeatures, encoderToJSONSafe as encoderToJSON, evalSetSafe as evalSet, f32ToB64Safe as f32ToB64, groupsTextSourceSafe as groupsTextSource, makeWorldSafe as makeWorld, worldTextSourceSafe as worldTextSource };

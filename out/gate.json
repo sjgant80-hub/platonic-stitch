@@ -1,10 +1,10 @@
 {
  "clean": true,
- "killed": 160,
- "total": 176,
+ "killed": 478,
+ "total": 544,
  "survived": 0,
- "ignored": 16,
- "fuzzFns": 32,
+ "ignored": 66,
+ "fuzzFns": 109,
  "fuzzClean": true,
  "files": {
   "src/kernel.mjs": {
@@ -22,15 +22,78 @@
    "survived": 0,
    "ignored": 1,
    "fuzzFns": 2
+  },
+  "src/world.mjs": {
+   "clean": true,
+   "killed": 100,
+   "total": 102,
+   "survived": 0,
+   "ignored": 2,
+   "fuzzFns": 18
+  },
+  "src/nn.mjs": {
+   "clean": true,
+   "killed": 43,
+   "total": 64,
+   "survived": 0,
+   "ignored": 21,
+   "fuzzFns": 21
+  },
+  "src/jepa.mjs": {
+   "clean": true,
+   "killed": 38,
+   "total": 49,
+   "survived": 0,
+   "ignored": 11,
+   "fuzzFns": 7
+  },
+  "src/align.mjs": {
+   "clean": true,
+   "killed": 73,
+   "total": 79,
+   "survived": 0,
+   "ignored": 6,
+   "fuzzFns": 10
+  },
+  "src/analysis.mjs": {
+   "clean": true,
+   "killed": 18,
+   "total": 18,
+   "survived": 0,
+   "ignored": 0,
+   "fuzzFns": 5
+  },
+  "src/train.mjs": {
+   "clean": true,
+   "killed": 46,
+   "total": 56,
+   "survived": 0,
+   "ignored": 10,
+   "fuzzFns": 16
   }
  },
- "at": "2026-12-16T19:05:14.691Z",
+ "at": "2026-12-17T03:01:19.300Z",
  "source": {
   "src/kernel.mjs": "6efe352716e1e150d3f25d16f3beb3f6e5f482f941e49290a3a47adea76d2775",
-  "src/brochure.mjs": "c7b7479d71b37f4986b7d56880dca7c6e38d540679662427de9776b317faf3ef"
+  "src/brochure.mjs": "c7b7479d71b37f4986b7d56880dca7c6e38d540679662427de9776b317faf3ef",
+  "src/world.mjs": "41b0739c5d8770fee2547ff87646dc7c54a925de88c539eaa7544481f5835751",
+  "src/nn.mjs": "918c87c899932c5105f7553e99abb491f137416dc5fc537603b4fbf7565c041a",
+  "src/jepa.mjs": "997b278f6f51775b6928b8aafffd1d599a8c32d2cbbf7e05ac6211625723e385",
+  "src/align.mjs": "72f1d0ef80396cc8ddc4795dbcf8ab1d009f486ad2e35cfe8c74e8aaa9e28a39",
+  "src/analysis.mjs": "198c8eaa55c22a95bbb50394a2c6cc519957368fafcdb9910d0ab20eb3525433",
+  "src/train.mjs": "deed31608742a5a7506f7fea6e9b1f2ae661b7c334c79040d024cb7be285dd15"
  },
  "tests": {
   "test/kernel.test.mjs": "afff5ea54e320fbad05809a0820740bd3ccf196d6af788b78096b356323df186",
-  "test/brochure.test.mjs": "8a2d5cf49acda1605485c803e3f012c0026ee3aa0e8633b936b2309cc3075ab3"
- }
+  "test/brochure.test.mjs": "8a2d5cf49acda1605485c803e3f012c0026ee3aa0e8633b936b2309cc3075ab3",
+  "test/world.test.mjs": "d565e7b379dea160a7a335dd169605032dea0592caa8748502d7a0f7dd3e7e82",
+  "test/nn.test.mjs": "db0a5a308580550d4bbc69acc5b3314b344aa799780f9e9326c30075cf283806",
+  "test/jepa.test.mjs": "72e21c26598c492214ca2f0f2dd0504149fccb87b8ea2ee4dc52fe2765db9916",
+  "test/align.test.mjs": "ef4fa89a909141e4a3b0a0b3c6c25717163f37c7f65f5c9b395cbb8b354322be",
+  "test/analysis.test.mjs": "81331577ba00c0a796b1245259e7b878cb2d123dc25dd8b51bb2e08a0b0b588c",
+  "test/train.test.mjs": "3a3a2943b9f2c924b282c3cab14b1245a010e68f00de2683be44e64888eba7c4"
+ },
+ "partial": [
+  "src/align.mjs"
+ ]
 }
