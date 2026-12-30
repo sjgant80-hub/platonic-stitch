@@ -293,8 +293,9 @@ body{overflow-wrap:break-word}
     <div class="hero-grid">
       <div>
         <p class="eyebrow">AI Native Solutions · platonic-stitch</p>
-        <h1>Two encoders. <em>Trained apart.</em> One rotation.</h1>
-        <p class="sub">An image encoder and a text encoder train from scratch in your tab, never meeting. Then one rotation joins them. Bring your own data and do it again.</p>
+        <h1>Join two AIs that never met, <em>with one turn.</em></h1>
+        <p class="sub">Train one AI on pictures and another on words, separately, in your browser. One rotation lines up how they see the world. Bring your own data and do it again.</p>
+        <div id="frontWins" style="display:flex;flex-wrap:wrap;gap:14px 36px;margin:20px 0 6px"><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">7.3% → 16%</b><span>of nearest matches shared, once the picture AI trains the right way</span></div><div style="max-width:260px"><b style="display:block;font-size:clamp(1.5rem,3.4vw,2.3rem);line-height:1.15">13.1×</b><span>fewer examples needed to line up</span></div></div>
         <div class="cta"><a class="btn primary" href="#train">Train them in your tab ↓</a><a class="btn ghost" href="#result">The sealed run</a></div>
       </div>
       <div class="glass" id="trCtl">
@@ -3408,6 +3409,5 @@ $('#bundleFile').addEventListener('change', async (e) => {
   } catch (err) { msg.textContent = 'Could not use that bridge: ' + String(err && err.message || err); }
 });
 </script>
-  <script type="module" src="kit/receipt.js"></script>
 </body>
 </html>
